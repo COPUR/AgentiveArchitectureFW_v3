@@ -188,7 +188,7 @@ The codebase currently contains both:
 - Legacy five-agent activity classes under `src/main/java/com/xbank/harness/agents`
 - A newer managed harness under `src/main/java/com/xbank/harness/core/harness`
 
-The legacy agent classes implement the shared `AgentActivities` interface but most methods throw `UnsupportedOperationException`. `TemporalConfig` now registers the newer `OpenFinanceWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` path as well as the legacy `CognitiveWorkflowImpl`. The remaining issue is to make the managed harness path the explicit v3 runtime and quarantine unsupported legacy beans.
+The legacy agent classes implement the shared `AgentActivities` interface but most methods throw `UnsupportedOperationException`. The active runtime now routes Kafka intents to `OpenFinanceWorkflow`, and `TemporalConfig` registers `OpenFinanceWorkflowImpl` with `RequirementOrchestratorActivitiesImpl` and `AgentHarnessActivitiesImpl`. The unsupported legacy agent/service classes remain in source for reference but are no longer registered as Spring services.
 
 Impact:
 
@@ -198,9 +198,9 @@ Impact:
 
 Refactor direction:
 
-- Make the managed `AgentHarness` the primary runtime.
-- Register `OpenFinanceWorkflowImpl` and its required activities if that is the desired v3 flow.
-- Retire or adapt `src/main/java/com/xbank/harness/services` and `src/main/java/com/xbank/harness/agents` so they do not compete with the v3 design.
+- Done: make the managed `AgentHarness` and `OpenFinanceWorkflowImpl` path the primary runtime.
+- Done: register `OpenFinanceWorkflowImpl` and its required activities for the v3 flow.
+- Done: quarantine unsupported legacy Spring services so they do not compete with the v3 design.
 - Use typed domain results instead of string status matching.
 
 ### 4.5 Security and Compliance Controls Are Mostly Empty
@@ -225,7 +225,7 @@ Refactor direction:
 
 - Continue implementing the security controls before broadening feature work.
 - Done: move database credentials to Kubernetes Secret references and environment variables.
-- Fail startup when required security configuration is absent.
+- Done: fail startup outside `local` and `test` profiles when required datasource or LLM provider configuration is absent.
 - Done: sanitize and constrain memory session IDs.
 - Add tests for IBAN, PAN, customer ID, DPoP, mTLS certificate hash, and CDE routing checks.
 
@@ -375,10 +375,10 @@ Goal: eliminate competing orchestration models.
 Tasks:
 
 1. Decide that `AgentHarness` is the v3 runtime model.
-2. Register `OpenFinanceWorkflowImpl` with Temporal if it is the intended managed-harness workflow.
+2. Done: register `OpenFinanceWorkflowImpl` with Temporal as the intended managed-harness workflow.
 3. Register `RequirementOrchestratorActivitiesImpl` and `AgentHarnessActivitiesImpl` in the Temporal worker.
 4. Update `IntentListener` to start the selected workflow and payload contract.
-5. Remove or quarantine legacy `services` and `agents` classes that throw `UnsupportedOperationException`.
+5. Done: quarantine legacy `services` and `agents` classes that throw `UnsupportedOperationException`.
 6. Replace string result conventions with typed results and enums.
 7. Move hardcoded `AgentConfiguration` into configuration files or persistence.
 
@@ -399,7 +399,7 @@ Tasks:
 3. Partially done: implement `PiiMaskerFilter` for email, UAE mobile, UAE IBAN, and PAN-like data. Customer IDs and card tokens remain.
 4. Partially done: implement `LogSanitizer` as a reusable sanitizer wrapper. Logging appender/filter wiring remains.
 5. Add deterministic compliance rules for critical hard stops.
-6. Partially done: add write filters before memory writes. Trust scoring remains.
+6. Done: add write filters and initial trust scoring before memory writes.
 7. Add a kill-switch abstraction for SPIFFE/workload identity revocation, even if the first adapter is a no-op local implementation.
 8. Done: move database secrets out of `application.yml` and manifests.
 
@@ -526,14 +526,16 @@ Priority 0:
 - Done: remove hardcoded database secrets.
 - Done: fix broken PUML aliases.
 - Done: prevent raw memory writes of unfiltered context.
+- Done: enforce required runtime configuration outside local/test profiles.
+- Done: add initial trust scoring before long-term memory writes.
 
 Priority 1:
 
-- Consolidate Temporal workflow path.
-- Replace unsupported legacy agent methods.
+- Done: consolidate Temporal workflow path.
+- Done: quarantine unsupported legacy agent methods from active Spring registration.
 - Implement security classes.
 - Add Flyway migrations.
-- Fix README instructions for missing Docker Compose and scripts.
+- Done: fix README instructions for missing Docker Compose and scripts.
 - Done: register managed harness activities in Temporal.
 
 Priority 2:

@@ -118,14 +118,14 @@ You can launch the mock architectural environment locally.
 export XBANK_DB_USERNAME=xbank_admin
 export XBANK_DB_PASSWORD=change-me-local-only
 
-# Start the supporting infrastructure (Kafka, Redis Cache, PostgreSQL pgvector)
-docker-compose up -d
+# Start the supporting infrastructure (Kafka-compatible Redpanda, Redis, PostgreSQL pgvector)
+docker compose up -d
 
 # Build the Agentive Harness
 mvn clean install
 
-# Run the Application
-mvn spring-boot:run
+# Run the Application with local-profile guardrails
+mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
 For OpenShift/Kubernetes deployments, create the `postgres-credentials` Secret outside Git and apply it before `01-deployment.yaml` and `05-postgres-ha.yaml`.

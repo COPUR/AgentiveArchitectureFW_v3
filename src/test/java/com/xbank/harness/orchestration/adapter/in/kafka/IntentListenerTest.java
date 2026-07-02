@@ -1,6 +1,6 @@
 package com.xbank.harness.orchestration.adapter.in.kafka;
 
-import com.xbank.harness.orchestration.adapter.in.temporal.CognitiveWorkflow;
+import com.xbank.harness.orchestration.adapter.in.temporal.OpenFinanceWorkflow;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +20,7 @@ class IntentListenerTest {
     private WorkflowClient workflowClient;
 
     @Mock
-    private CognitiveWorkflow cognitiveWorkflow;
+    private OpenFinanceWorkflow openFinanceWorkflow;
 
     @InjectMocks
     private IntentListener intentListener;
@@ -32,13 +32,13 @@ class IntentListenerTest {
 
     @Test
     void testListen() {
-        when(workflowClient.newWorkflowStub(eq(CognitiveWorkflow.class), any(WorkflowOptions.class)))
-                .thenReturn(cognitiveWorkflow);
+        when(workflowClient.newWorkflowStub(eq(OpenFinanceWorkflow.class), any(WorkflowOptions.class)))
+                .thenReturn(openFinanceWorkflow);
 
         String jsonPayload = "[{\"taskId\":\"T-1\",\"description\":\"Build API\",\"relatedPrd\":\"PRD-1\"}]";
         intentListener.listen(jsonPayload);
 
-        verify(workflowClient).newWorkflowStub(eq(CognitiveWorkflow.class), any(WorkflowOptions.class));
+        verify(workflowClient).newWorkflowStub(eq(OpenFinanceWorkflow.class), any(WorkflowOptions.class));
         // We cannot easily verify WorkflowClient.start() in a simple Mockito test since it's a static method,
         // but we can verify the stub creation which ensures the logic reached that point.
     }

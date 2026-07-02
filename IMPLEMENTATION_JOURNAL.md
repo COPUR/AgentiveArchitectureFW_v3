@@ -41,22 +41,42 @@ Validation:
 - `mvn test -q`
 - `mvn -q -DskipTests package`
 
+### Change Set: Runtime Guardrails, Trust Scoring, and CI Validation
+
+Status: Done
+
+- Added `RequiredRuntimeConfigValidator` to fail startup outside `local` and `test` profiles when required datasource or LLM provider configuration is missing.
+- Added tests for required runtime configuration validation.
+- Added `MemoryTrustScorer` to block obvious prompt-injection directives, secret material, private-key blocks, and credential exfiltration prompts before long-term memory writes.
+- Updated `PersistentMemoryManager` to persist a safe blocked-write marker instead of raw low-trust content.
+- Added tests proving low-trust memory content is blocked before persistence.
+- Added GitHub Actions CI for Maven tests, packaging, and PlantUML validation.
+- Added `scripts/validate-diagrams.sh` for local diagram checks.
+- Added `compose.yaml` for local PostgreSQL/pgvector, Redis, and Kafka-compatible Redpanda dependencies.
+- Updated README local startup commands to use `docker compose` and the `local` profile.
+- Updated `KafkaConfig` to use Spring configuration instead of hard-coded bootstrap values.
+- Made `IntentListener` start `OpenFinanceWorkflow` instead of the legacy `CognitiveWorkflow`.
+- Updated `TemporalConfig` so the worker registers `OpenFinanceWorkflowImpl` as the active workflow implementation.
+- Quarantined legacy agent/service classes that expose unsupported methods by removing Spring service registration and marking them deprecated.
+- Added a regression test to keep unsupported legacy classes out of Spring service registration.
+
+Validation:
+
+- `mvn test -q`
+- `mvn -q -DskipTests package`
+- `bash scripts/validate-diagrams.sh`
+- v3 nomenclature sweep
+- hardcoded-secret sweep
+
 ## Active TODOs
 
 Priority 0:
 
-- Enforce required secret/config presence outside the `local` profile.
-- Enforce required LLM provider configuration at startup outside the `local` profile.
 - Add memory encryption or replace local file persistence with the planned governed memory store.
-- Add trust scoring before long-term memory writes.
 
 Priority 1:
 
-- Make the managed `AgentHarness` and `OpenFinanceWorkflowImpl` path the explicit v3 runtime.
-- Remove or quarantine legacy `services` and `agents` classes that expose unsupported methods.
-- Add a diagram-render check to CI or a Maven profile.
 - Mark documentation sections as implemented, planned, or target-state.
-- Fix README local startup instructions by adding or documenting the missing local compose environment.
 
 Priority 2:
 

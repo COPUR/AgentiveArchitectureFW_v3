@@ -1,7 +1,5 @@
 package com.xbank.harness.services;
 
-import org.springframework.stereotype.Service;
-
-@Service
+@Deprecated(forRemoval = false)
 public class SlideCompiler {
 }

@@ -1,7 +1,6 @@
 package com.xbank.harness.orchestration.config;
 
 import com.xbank.harness.orchestration.adapter.in.temporal.AgentHarnessActivitiesImpl;
-import com.xbank.harness.orchestration.adapter.in.temporal.CognitiveWorkflowImpl;
 import com.xbank.harness.orchestration.adapter.in.temporal.OpenFinanceWorkflowImpl;
 import com.xbank.harness.orchestration.adapter.in.temporal.OrchestrationActivitiesImpl;
 import com.xbank.harness.orchestration.adapter.in.temporal.RequirementOrchestratorActivitiesImpl;
@@ -15,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class TemporalConfig {
 
-    public static final String TASK_QUEUE = "COGNITIVE_HARNESS_TASK_QUEUE";
+    public static final String TASK_QUEUE = "OPEN_FINANCE_HARNESS_TASK_QUEUE";
 
     @Bean
     public WorkflowServiceStubs workflowServiceStubs() {
@@ -55,7 +54,7 @@ public class TemporalConfig {
             RequirementOrchestratorActivitiesImpl requirementActivities,
             AgentHarnessActivitiesImpl harnessActivities) {
         Worker worker = factory.newWorker(TASK_QUEUE);
-        worker.registerWorkflowImplementationTypes(CognitiveWorkflowImpl.class, OpenFinanceWorkflowImpl.class);
+        worker.registerWorkflowImplementationTypes(OpenFinanceWorkflowImpl.class);
         worker.registerActivitiesImplementations(activities, requirementActivities, harnessActivities);
         factory.start();
         return worker;

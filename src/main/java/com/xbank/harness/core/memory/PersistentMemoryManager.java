@@ -1,6 +1,7 @@
 package com.xbank.harness.core.memory;
 
 import com.xbank.harness.security.PiiMaskerFilter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -21,18 +22,32 @@ public class PersistentMemoryManager implements MemoryManager {
 
     private final Path memoryDir;
     private final PiiMaskerFilter piiMaskerFilter;
+    private final MemoryTrustScorer trustScorer;
 
     public PersistentMemoryManager() {
-        this(Paths.get("data", "agent-memory"), new PiiMaskerFilter());
+        this(Paths.get("data", "agent-memory"), new PiiMaskerFilter(), new MemoryTrustScorer());
+    }
+
+    @Autowired
+    public PersistentMemoryManager(PiiMaskerFilter piiMaskerFilter, MemoryTrustScorer trustScorer) {
+        this(Paths.get("data", "agent-memory"), piiMaskerFilter, trustScorer);
     }
 
     public PersistentMemoryManager(Path memoryDir) {
-        this(memoryDir, new PiiMaskerFilter());
+        this(memoryDir, new PiiMaskerFilter(), new MemoryTrustScorer());
     }
 
     public PersistentMemoryManager(Path memoryDir, PiiMaskerFilter piiMaskerFilter) {
+        this(memoryDir, piiMaskerFilter, new MemoryTrustScorer());
+    }
+
+    public PersistentMemoryManager(
+            Path memoryDir,
+            PiiMaskerFilter piiMaskerFilter,
+            MemoryTrustScorer trustScorer) {
         this.memoryDir = memoryDir.toAbsolutePath().normalize();
         this.piiMaskerFilter = piiMaskerFilter;
+        this.trustScorer = trustScorer;
         try {
             if (!Files.exists(this.memoryDir)) {
                 Files.createDirectories(this.memoryDir);
@@ -59,7 +74,12 @@ public class PersistentMemoryManager implements MemoryManager {
     public void saveContext(String sessionId, String context) {
         Path sessionFile = resolveSessionFile(sessionId);
         try {
-            Files.writeString(sessionFile, piiMaskerFilter.mask(context));
+            MemoryTrustScorer.TrustDecision trustDecision = trustScorer.evaluate(context);
+            String filteredContext = piiMaskerFilter.mask(context);
+            String persistedContext = trustDecision.allowed()
+                    ? filteredContext
+                    : blockedMemoryWrite(trustDecision);
+            Files.writeString(sessionFile, persistedContext);
         } catch (IOException e) {
             System.err.println("Failed to write memory for session file: " + sessionFile.getFileName());
         }
@@ -103,5 +123,11 @@ public class PersistentMemoryManager implements MemoryManager {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is required for memory session IDs", e);
         }
+    }
+
+    private String blockedMemoryWrite(MemoryTrustScorer.TrustDecision trustDecision) {
+        return "[MEMORY_WRITE_BLOCKED]"
+                + "\nscore=" + trustDecision.score()
+                + "\nreasons=" + String.join(",", trustDecision.reasons());
     }
 }
