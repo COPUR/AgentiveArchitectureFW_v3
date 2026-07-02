@@ -1,9 +1,8 @@
 package com.xbank.harness.agents;
 
 import com.xbank.harness.services.AgentActivities;
-import org.springframework.stereotype.Service;
 
-@Service
+@Deprecated(forRemoval = false)
 public class Agent1Ingestion implements AgentActivities {
     private static final java.util.List<String> STANDARD_DOMAINS = java.util.Arrays.asList("Payment Execution", "Party Routing", "Customer Offer", "Current Account");
 

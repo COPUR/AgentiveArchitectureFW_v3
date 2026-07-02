@@ -1,9 +1,8 @@
 package com.xbank.harness.agents;
 
 import com.xbank.harness.services.AgentActivities;
-import org.springframework.stereotype.Service;
 
-@Service
+@Deprecated(forRemoval = false)
 public class Agent3Scoper implements AgentActivities {
     private final com.xbank.harness.security.PomRemediator pomRemediator;
 

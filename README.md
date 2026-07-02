@@ -181,14 +181,17 @@ You can launch the mock architectural environment locally.
 export XBANK_DB_USERNAME=xbank_admin
 export XBANK_DB_PASSWORD=change-me-local-only
 
+# Start the supporting infrastructure (Kafka-compatible Redpanda, Redis, PostgreSQL pgvector)
+docker compose up -d
+
 # Build the Agentive Harness
 mvn clean install
 
-# Run the Application
+# Run the Application with local-profile guardrails
 mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-Local execution expects reachable PostgreSQL, Redis, Kafka, and Temporal dependencies. A local compose sandbox is still a tracked TODO, so `mvn test` is the current lightweight verification path. For OpenShift/Kubernetes deployments, create the `postgres-credentials` Secret outside Git and apply it before `01-deployment.yaml` and `05-postgres-ha.yaml`.
+Local execution expects reachable PostgreSQL, Redis, Kafka, and Temporal dependencies. `compose.yaml` supplies PostgreSQL/pgvector, Redis, and Kafka-compatible Redpanda; Temporal remains an external local or cloud dependency. For OpenShift/Kubernetes deployments, create the `postgres-credentials` Secret outside Git and apply it before `01-deployment.yaml` and `05-postgres-ha.yaml`.
 
 ---
 

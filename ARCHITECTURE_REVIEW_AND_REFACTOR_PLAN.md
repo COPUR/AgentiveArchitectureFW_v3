@@ -218,7 +218,7 @@ The codebase currently contains both:
 - Legacy five-agent activity classes under `src/main/java/com/xbank/harness/agents`
 - A newer managed harness under `src/main/java/com/xbank/harness/core/harness`
 
-The legacy agent classes implement the shared `AgentActivities` interface but most methods throw `UnsupportedOperationException`. The current refactor makes `ManagedHarnessWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` the default v3 runtime path. `CognitiveWorkflowImpl` is quarantined behind the opt-in `HARNESS_LEGACY_WORKFLOW_ENABLED` flag.
+The legacy agent classes implement the shared `AgentActivities` interface but most methods throw `UnsupportedOperationException`. The current refactor makes `ManagedHarnessWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` the default v3 runtime path. `CognitiveWorkflowImpl` is quarantined behind the opt-in `HARNESS_LEGACY_WORKFLOW_ENABLED` flag, and unsupported legacy agent/service classes are no longer registered as Spring services.
 
 Impact:
 
@@ -231,6 +231,7 @@ Refactor direction:
 - Done: make the managed `AgentHarness` the primary runtime through `ManagedHarnessWorkflowImpl`.
 - Done: update `IntentListener` to start the managed harness workflow.
 - Done: keep the legacy workflow opt-in only.
+- Done: quarantine unsupported legacy Spring services and agent classes.
 - Remaining: retire or adapt `src/main/java/com/xbank/harness/services` and legacy `src/main/java/com/xbank/harness/agents` classes so they do not compete with the v3 design.
 - Use typed domain results instead of string status matching.
 
@@ -258,10 +259,10 @@ Refactor direction:
 
 - Continue implementing the security controls before broadening feature work.
 - Done: move database credentials to Kubernetes Secret references and environment variables.
-- Fail startup when required security configuration is absent.
+- Done: fail startup outside the `local` profile when required datasource, Redis, Kafka, or enabled model-profile configuration is absent.
 - Done: sanitize and constrain memory session IDs.
 - Done: add tests for IBAN/PAN-style masking, mTLS certificate hash checks, DPoP presence, required CDE scope, and CDE route behavior.
-- Remaining: customer ID masking, real DPoP JWS validation, and startup fail-fast outside local profile.
+- Remaining: customer ID masking and real DPoP JWS validation.
 
 ### 4.6 Domain Logic Is Still a Mock
 
@@ -410,9 +411,9 @@ Tasks:
 
 1. Decide that `AgentHarness` is the v3 runtime model.
 2. Done: register `ManagedHarnessWorkflowImpl` with Temporal as the default managed-harness workflow.
-3. Register `RequirementOrchestratorActivitiesImpl` and `AgentHarnessActivitiesImpl` in the Temporal worker.
+3. Done: register `RequirementOrchestratorActivitiesImpl` and `AgentHarnessActivitiesImpl` in the Temporal worker.
 4. Done: update `IntentListener` to start the selected workflow and payload contract.
-5. Remove or quarantine legacy `services` and `agents` classes that throw `UnsupportedOperationException`.
+5. Partially done: quarantine legacy `services` and `agents` classes that throw `UnsupportedOperationException`; physical removal remains backlog work.
 6. Replace string result conventions with typed results and enums.
 7. Move hardcoded `AgentConfiguration` into configuration files or persistence.
 
@@ -433,7 +434,7 @@ Tasks:
 3. Partially done: implement `PiiMaskerFilter` for email, UAE mobile, UAE IBAN, and PAN-like data. Customer IDs and card tokens remain.
 4. Partially done: implement `LogSanitizer` as a reusable sanitizer wrapper. Logging appender/filter wiring remains.
 5. Add deterministic compliance rules for critical hard stops.
-6. Partially done: add write filters before memory writes. Trust scoring remains.
+6. Done: add write filters and initial trust scoring before memory writes.
 7. Add a kill-switch abstraction for SPIFFE/workload identity revocation, even if the first adapter is a no-op local implementation.
 8. Done: move database secrets out of `application.yml` and manifests.
 
@@ -564,14 +565,17 @@ Priority 0:
 - Done: replace direct runtime console writes with SLF4J structured logging.
 - Done: fix broken PUML aliases.
 - Done: prevent raw memory writes of unfiltered context.
+- Done: enforce required runtime configuration outside local/test profiles.
+- Done: add initial trust scoring before long-term memory writes.
 
 Priority 1:
 
 - Done: consolidate the default Temporal workflow path on `ManagedHarnessWorkflowImpl`.
-- Replace unsupported legacy agent methods.
+- Done: quarantine unsupported legacy agent methods from active Spring registration.
+- Remaining: replace or remove unsupported legacy agent methods.
 - Partially done: implement `CdeVerifier` and `QualityGates`; remaining security skeletons still need hardening.
 - Add Flyway migrations.
-- Done: fix README instructions for missing Docker Compose and scripts.
+- Done: add local Docker Compose, diagram validation, and aligned README instructions.
 - Done: register managed harness activities in Temporal.
 
 Priority 2:

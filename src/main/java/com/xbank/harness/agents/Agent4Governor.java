@@ -3,9 +3,8 @@ package com.xbank.harness.agents;
 import com.xbank.harness.services.AgentActivities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 
-@Service
+@Deprecated(forRemoval = false)
 public class Agent4Governor implements AgentActivities {
     private static final Logger LOGGER = LoggerFactory.getLogger(Agent4Governor.class);
 

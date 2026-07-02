@@ -180,7 +180,29 @@ Status: Done
 Validation:
 
 - `mvn test -q`
+
+### Change Set: Runtime Guardrails, Trust Scoring, and CI Validation
+
+Status: Done
+
+- Retained the model-catalog-aware `ProductionReadinessValidator` as the single production startup gate.
+- Added `MemoryTrustScorer` to block obvious prompt-injection directives, secret material, private-key blocks, and credential exfiltration prompts before long-term memory writes.
+- Updated `PersistentMemoryManager` to persist a safe blocked-write marker instead of raw low-trust content.
+- Added tests proving low-trust memory content is blocked before persistence.
+- Added Java 26 GitHub Actions CI for Maven tests, packaging, and PlantUML validation.
+- Added `scripts/validate-diagrams.sh` for local diagram checks.
+- Added `compose.yaml` for local PostgreSQL/pgvector, Redis, and Kafka-compatible Redpanda dependencies.
+- Updated README local startup commands to use `docker compose` and the `local` profile.
+- Preserved the environment-configured Kafka concurrency and poll controls.
+- Preserved the EA-named `ManagedHarnessWorkflowImpl` runtime and W3C trace propagation path.
+- Quarantined legacy agent/service classes that expose unsupported methods by removing Spring service registration and marking them deprecated.
+- Added a regression test to keep unsupported legacy classes out of Spring service registration.
+
+Validation:
+
+- `mvn test -q`
 - `mvn -q -DskipTests package`
+- `bash scripts/validate-diagrams.sh`
 
 ### Change Set: CEC Agent-FTE Strategy, Economics, and Diagram Refresh
 
@@ -290,6 +312,19 @@ Validation:
 - Verified all 11 repository issues are open and linked to the project.
 - Verified all 66 custom project-field updates completed without failure.
 
+## 2026-08-04
+
+### Change Set: Mainline Guardrail Consolidation
+
+Status: Done
+
+- Consolidated the independent `main` runtime-guardrail work into the v3 delivery branch without reintroducing obsolete platform or workflow naming.
+- Added Java 26 GitHub Actions validation, local compose dependencies, and the PlantUML validation script.
+- Added memory trust scoring and blocked-write persistence before long-term context storage.
+- Quarantined unsupported legacy agent and service classes from active Spring registration.
+- Preserved the model-catalog-aware production readiness validator as the single startup gate.
+- Preserved the EA managed-harness Temporal path, W3C trace propagation, epoch audit fields, and configurable Kafka load controls.
+
 ## Active TODOs
 
 Priority 0:
@@ -297,7 +332,7 @@ Priority 0:
 - Done: enforce required secret/config presence outside the `local` profile.
 - Done: enforce required model profile endpoint/API key configuration at startup outside the `local` profile.
 - Add memory encryption or replace local file persistence with the planned governed memory store.
-- Add trust scoring before long-term memory writes.
+- Done: add initial trust scoring before long-term memory writes.
 - Persist `AiEconomyLedger` events to a governed metering store and emit metrics to Dynatrace or CloudWatch.
 - Add provider-native token usage reconciliation for exact billing comparison.
 - Add actuator health/readiness endpoints and Kubernetes probes.
@@ -305,10 +340,10 @@ Priority 0:
 Priority 1:
 
 - Done: make the managed `AgentHarness` and `ManagedHarnessWorkflowImpl` path the explicit v3 runtime.
-- Remove or quarantine legacy `services` and `agents` classes that expose unsupported methods.
-- Add a diagram-render check to CI or a Maven profile.
+- Done: quarantine legacy `services` and `agents` classes from active Spring registration; physical removal remains backlog work.
+- Done: add a diagram-render check to CI.
 - Done: mark key documentation sections as implemented, planned, or target-state.
-- Done: fix README local startup instructions by documenting the missing local compose environment.
+- Done: add the local compose environment and update README startup instructions.
 - Add native provider adapters where OpenAI-compatible gateways are not acceptable.
 - Add a real outbound Jira adapter for signed create/comment/assign/link/status mutations.
 - Add semantic-cache hit/miss accounting and estimated savings.
