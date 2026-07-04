@@ -1,12 +1,18 @@
 package com.xbank.harness.orchestration.application.port.in;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TaskDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String taskId;
     private String description;
     private String status;
     private String relatedPrd;
+    private String contextProfileId;
+    private List<String> evidencePackReferences = new ArrayList<>();
 
     public TaskDTO() {}
 
@@ -28,4 +34,17 @@ public class TaskDTO implements Serializable {
 
     public String getRelatedPrd() { return relatedPrd; }
     public void setRelatedPrd(String relatedPrd) { this.relatedPrd = relatedPrd; }
+
+    public String getContextProfileId() { return contextProfileId; }
+    public void setContextProfileId(String contextProfileId) { this.contextProfileId = contextProfileId; }
+
+    public List<String> getEvidencePackReferences() {
+        return evidencePackReferences == null ? List.of() : evidencePackReferences;
+    }
+
+    public void setEvidencePackReferences(List<String> evidencePackReferences) {
+        this.evidencePackReferences = evidencePackReferences == null
+                ? new ArrayList<>()
+                : new ArrayList<>(evidencePackReferences);
+    }
 }

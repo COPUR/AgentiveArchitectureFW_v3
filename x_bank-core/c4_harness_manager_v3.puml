@@ -1,0 +1,52 @@
+@startuml c4_harness_manager_v3
+!include <c4/C4_Component>
+
+LAYOUT_WITH_LEGEND()
+
+title Component Diagram for Managed Harness
+
+Container_Boundary(eca, "Enterprise Context Architecture Pre-flight") {
+    Component(context_registry, "Context Requirements Registry", "Metadata Store", "Captures context requirements, source authority, classification, freshness, and allowed consumers.")
+    Component(context_profile, "Context Profile Assembler", "Context Service", "Builds a task-scoped approved context pack before AgentHarness execution.")
+    Component(policy_gate, "Policy and Provenance Gate", "OPA / ABAC / DLP", "Validates masking, HITL, trust score, usage policy, and lineage before context is used.")
+    Component(evidence_pack, "Context Evidence Pack Store", "Audit Store", "Stores source provenance, policy decisions, tool/model runs, generated artifact hashes, approvals, and quality metrics.")
+    
+    Rel(context_registry, context_profile, "Seeds context requirements")
+    Rel(context_profile, policy_gate, "Requests validation")
+    Rel(policy_gate, context_profile, "Approves profile")
+}
+
+Container_Boundary(harness, "AgentHarness Core") {
+    Component(config_mgr, "ConfigurationManager", "Spring Component", "Dynamically loads AgentConfiguration, System Prompts, and enables ToolDefinitions.")
+    Component(memory_mgr, "PersistentMemoryManager", "Spring Component", "Loads and persists cross-session context within approved Context Profile scope.")
+    Component(agent_harness, "AgentHarness", "Control Layer", "Drives the iterative loop using dynamic sequencing over the LlmProvider and approved Context Profile.")
+    Component(hooks, "ObservabilityLifecycleHooks", "Spring Component", "Intercepts beforeToolCall and afterToolCall to track telemetry and evidence metadata.")
+    Component(llm_provider, "RestLlmProvider", "HTTP Client", "Provider-agnostic HTTP wrapper communicating with standard OpenAI-compatible REST schemas.")
+    
+    Rel(context_profile, agent_harness, "Supplies bounded Context Profile")
+    Rel(agent_harness, memory_mgr, "Loads/Saves Context")
+    Rel(agent_harness, config_mgr, "Fetches active configuration")
+    Rel(agent_harness, llm_provider, "Invokes LLM with Tools")
+    Rel(agent_harness, hooks, "Triggers telemetry events")
+    Rel(hooks, evidence_pack, "Publishes Context Evidence Pack")
+}
+
+Container_Boundary(tools, "Dynamic Tool Domains") {
+    Component(ingest_tool, "Ingestion Tools", "Jira/Confluence extractors")
+    Component(topo_tool, "Topology Tools", "VectorSearchService, AlfabetClient")
+    Component(comp_tool, "Compliance Tools", "pgvector rule evaluators")
+    Component(gov_tool, "Governance Tools", "JiraConnector, Slide compilers")
+    Component(qual_tool, "Quality Tools", "Semantic Triangle validators")
+    Component(business_tool, "Agent10 Business Architecture Tool", "Nebras, Envoy policy, FINOS, capability handoff planner")
+    Component(opf_tool, "Agent6 OPF Architecture Tool", "ACL, Mediator, CQRS/Outbox, Silver Copy planner")
+    Component(devsecops_tool, "Agent7 DevSecOps Tool", "Brand-agnostic security evidence planner")
+    Component(data_tool, "Agent8 Data Architecture Tool", "Regulated LFI data lifecycle, provenance, and projection planner")
+    Component(sre_tool, "Agent9 SRE Tool", "SLO, JVM, DORA, T-shirt sizing, and next-release Jira planner")
+}
+
+Component(workflow, "OpenFinanceWorkflowImpl", "Temporal Workflow", "Iterates over structured task DTOs with isolated states.")
+
+Rel(workflow, agent_harness, "Executes Task Iteration", "AgentConfiguration, TaskDescription")
+Rel(agent_harness, tools, "Dynamically calls specific tools as required by the model")
+Rel(tools, hooks, "Returns tool evidence metadata")
+@enduml

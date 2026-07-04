@@ -1,0 +1,52 @@
+@startuml deployment_managed_harness_v3
+!include <c4/C4_Deployment>
+
+LAYOUT_WITH_LEGEND()
+
+title Deployment Diagram for Managed Agent Harness (Kubernetes)
+
+Deployment_Node(k8s, "EKS Cluster", "Kubernetes") {
+    Deployment_Node(app_ns, "Namespace: agent-harness") {
+        Deployment_Node(pod, "Agent Harness Pod", "Spring Boot / Java 21") {
+            Container(app, "Managed Harness App", "Java", "Orchestrates tasks via OpenFinanceWorkflowImpl and AgentHarness")
+        }
+        
+        Deployment_Node(pvc, "Persistent Volume Claim") {
+            Container(memory, "Agent Memory Directory", "File System", "Stores cross-session context data via PersistentMemoryManager")
+        }
+    }
+    
+    Deployment_Node(temporal_ns, "Namespace: temporal") {
+         Container(temporal, "Temporal Server", "Go", "Maintains workflow state and async task queues")
+    }
+
+    Deployment_Node(eca_ns, "Namespace: enterprise-context") {
+         Container(eca_service, "ECA Context Service", "Java / Spring Boot", "Hosts Context Requirements Registry, Context Profile assembly, policy/provenance checks, and Context Evidence Pack storage")
+         Container(eca_store, "Context Metadata and Evidence Store", "PostgreSQL / pgvector", "Stores context requirements, profile metadata, source lineage, trust scores, and evidence packs")
+    }
+}
+
+Deployment_Node(llm_node, "LLM Compute Cluster", "vLLM / Inference") {
+    Container(llm_api, "OpenAI-Compatible API", "REST", "Stateless Model inference endpoint")
+}
+
+Deployment_Node(enterprise, "Enterprise Systems", "Internal Network") {
+    Container(cmdb, "Alfabet CMDB", "GraphQL", "Enterprise Architecture Repository")
+    Container(jira, "Jira", "REST", "Issue Tracking and CAB Approvals")
+    Container(confluence, "Confluence", "REST", "Approved PRDs and architecture bibles")
+    Container(nebras, "Nebras / API Hub", "REST / Reports", "OPF API standards, load evidence, and API Hub posture")
+    Container(policy, "Policy Sources", "Policy APIs", "CBUAE, PCI-DSS, GDPR, FAPI2, and AI governance controls")
+}
+
+Rel(app, memory, "Reads/Writes context (sessionId.txt)", "Filesystem Mount")
+Rel(app, temporal, "Registers Workflows/Activities", "gRPC")
+Rel(app, llm_api, "Invokes via RestLlmProvider", "HTTPS")
+Rel(app, eca_service, "Requests approved Context Profile and publishes Context Evidence Pack", "HTTPS")
+Rel(eca_service, eca_store, "Reads/writes profile metadata, lineage, trust scores, and evidence", "JDBC")
+Rel(eca_service, cmdb, "Reads approved topology context", "HTTPS")
+Rel(eca_service, jira, "Reads approved backlog and writes CAB evidence references", "HTTPS")
+Rel(eca_service, confluence, "Reads approved PRD/HLD/LLD source context", "HTTPS")
+Rel(eca_service, nebras, "Reads OPF standards and load context", "HTTPS")
+Rel(eca_service, policy, "Evaluates regulatory and AI governance policies", "HTTPS")
+
+@enduml

@@ -1,0 +1,94 @@
+@startuml sequence_temporal_workflow_v3
+!theme plain
+autonumber
+
+skinparam BoxPadding 10
+skinparam ParticipantPadding 10
+
+actor "Enterprise Sources\n(Jira, Confluence,\nCMDB, Nebras, Policy)" as sources
+box "Enterprise Context Architecture" #HoneyDew
+    participant "Context Requirements\nRegistry" as registry
+    participant "Context Profile\nAssembler" as profile
+    participant "Policy & Provenance\nGate" as policy
+    participant "Context Evidence\nPack Store" as evidence
+end box
+box "Cognitive Orchestration Harness" #LightBlue
+    participant "Kong Agent Gateway\n(& Security LLM)" as kong
+    participant "Temporal Orchestrator\n(OpenFinanceWorkflow)" as temporal
+    participant "AgentHarness\n(Managed Core)" as harness
+    participant "Dynamic Tools\n(Ingest, Topo, Comp,\nAgent6-10)" as tools
+    participant "PersistentMemoryManager" as memory
+    participant "RestLlmProvider" as llm
+end box
+
+database "pgvector / CMDB" as dbs
+participant "ArgoCD\n(GitOps)" as argocd
+
+== ECA Context Pre-flight ==
+sources -> registry: Submit approved source references and business intent
+registry -> profile: Resolve ContextRequirements
+profile -> policy: Validate source authority, classification, freshness, trust score, HITL
+policy --> profile: Approved ContextProfile
+profile -> kong: Dispatch intent with context_profile_id and bounded task summary
+
+== Ingestion & Translation ==
+kong -> kong: Security LLM: Scan for Prompt Injection
+kong -> temporal: Trigger OpenFinanceWorkflow(ContextProfile)
+temporal -> tools: RequirementOrchestrator: translateToTasks(ContextProfile)
+tools --> temporal: Returns List<TaskDTO> (JSON Array)
+
+== Dynamic Ralph Workflow Execution (Iterative Loop) ==
+loop For each Task in List<TaskDTO>
+    temporal -> temporal: Generate Isolated SessionID
+    temporal -> profile: Load approved profile slice for TaskDTO
+    profile --> temporal: ContextProfile slice
+    temporal -> harness: executeTask(SessionID, AgentConfiguration, TaskDescription, ContextProfile)
+    
+    harness -> memory: loadContext(SessionID)
+    memory --> harness: Previous Context / Clean State within profile scope
+    
+    loop Dynamic Sequencing (Max Iterations = 10)
+        harness -> llm: invoke(SystemPrompt, ContextProfile, Context, ToolDefinitions)
+        llm --> harness: ModelResponse (Tool Call or Text)
+        
+        alt isToolCall == true
+            harness -> harness: LifecycleHooks.beforeToolCall()
+            harness -> tools: Execute Dynamic Tool (e.g. Agent10 Business, Agent6 OPF, Agent7 DevSecOps, Agent8 Data, Agent9 SRE)
+            tools -> dbs: Query external DBs
+            dbs --> tools: Results
+            tools --> harness: Tool Execution Result
+            harness -> harness: LifecycleHooks.afterToolCall() (Trace & Token Logging)
+            harness -> harness: Append result to Context
+        else Model Returned Text
+            harness -> memory: saveContext(SessionID, Final Result)
+            harness -> evidence: publishEvidencePack(profile_id, result_hash, tool_runs, policy_refs)
+            harness --> temporal: Task Result
+            break
+        end
+    end
+    
+    alt Task requires HITL (e.g. CAB Approval)
+        temporal -> temporal: Workflow.await(cabVoteReceived)
+        sources -> temporal: CAB / ARB Sign-off received
+        temporal -> evidence: Append approval evidence
+        temporal -> temporal: Task marked COMPLETED
+    end
+end
+
+== OPF Automation Line ==
+temporal -> harness: executeTask(OPF Session, Agent6-Agent10 configuration, OPF domain work)
+harness -> tools: Agent10 maps capability, Nebras/API Hub/LFI flow, gateway policy, FINOS handoff
+harness -> tools: Agent6 designs ACL/Mediator, outbox, Silver Copy, JVM guidance
+harness -> tools: Agent7 creates DevSecOps evidence plan
+harness -> tools: Agent8 creates regulated data lifecycle, provenance, projection plan
+harness -> tools: Agent9 creates SLO/JVM/T-shirt sizing/runbook/Jira add-ons
+tools --> harness: Structured OPF architecture bundle
+harness -> evidence: Publish OPF Context Evidence Pack
+harness --> temporal: OPF automation line result
+
+== Quality Audit & GitOps ==
+temporal -> argocd: Sync Approved Manifests
+argocd --> temporal: Deployment Success
+temporal --> sources: Update ticket to 'Done'
+
+@enduml

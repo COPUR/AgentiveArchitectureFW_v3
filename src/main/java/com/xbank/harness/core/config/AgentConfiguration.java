@@ -1,16 +1,25 @@
 package com.xbank.harness.core.config;
 
+import com.xbank.harness.context.application.port.out.ContextToolPolicyResult;
+
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Declarative configuration for an Agent, fulfilling the "Configuration-Driven Orchestration" requirement.
  * This replaces hardcoded manual setup, defining behavior, tools, and system instructions.
  */
-public class AgentConfiguration {
+public class AgentConfiguration implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String agentId;
     private String systemPrompt;
     private List<String> enabledTools;
     private List<String> permissions;
+    private String contextProfileId;
+    private ContextToolPolicyResult policyCheckResult;
+    private List<String> evidencePackReferences = new ArrayList<>();
 
     public AgentConfiguration() {}
 
@@ -51,5 +60,35 @@ public class AgentConfiguration {
 
     public void setPermissions(List<String> permissions) {
         this.permissions = permissions;
+    }
+
+    public String getContextProfileId() {
+        return contextProfileId;
+    }
+
+    public void setContextProfileId(String contextProfileId) {
+        this.contextProfileId = contextProfileId;
+    }
+
+    public ContextToolPolicyResult getPolicyCheckResult() {
+        return policyCheckResult;
+    }
+
+    public void setPolicyCheckResult(ContextToolPolicyResult policyCheckResult) {
+        this.policyCheckResult = policyCheckResult;
+    }
+
+    public List<String> getEvidencePackReferences() {
+        return evidencePackReferences == null ? List.of() : evidencePackReferences;
+    }
+
+    public void setEvidencePackReferences(List<String> evidencePackReferences) {
+        this.evidencePackReferences = evidencePackReferences == null
+                ? new ArrayList<>()
+                : new ArrayList<>(evidencePackReferences);
+    }
+
+    public boolean hasContextProfile() {
+        return contextProfileId != null && !contextProfileId.isBlank();
     }
 }

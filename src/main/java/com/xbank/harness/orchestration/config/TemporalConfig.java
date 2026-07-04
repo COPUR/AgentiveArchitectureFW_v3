@@ -1,15 +1,16 @@
 package com.xbank.harness.orchestration.config;
 
+import com.xbank.harness.orchestration.adapter.in.temporal.AgentHarnessActivitiesImpl;
 import com.xbank.harness.orchestration.adapter.in.temporal.CognitiveWorkflowImpl;
+import com.xbank.harness.orchestration.adapter.in.temporal.OpenFinanceWorkflowImpl;
 import com.xbank.harness.orchestration.adapter.in.temporal.OrchestrationActivitiesImpl;
+import com.xbank.harness.orchestration.adapter.in.temporal.RequirementOrchestratorActivitiesImpl;
 import io.temporal.client.WorkflowClient;
 import io.temporal.serviceclient.WorkflowServiceStubs;
 import io.temporal.worker.Worker;
 import io.temporal.worker.WorkerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import jakarta.annotation.PostConstruct;
 
 @Configuration
 public class TemporalConfig {
@@ -48,10 +49,14 @@ public class TemporalConfig {
 
     // Since Temporal requires the worker factory to start, we can define a bean to initialize it.
     @Bean
-    public Worker worker(WorkerFactory factory, OrchestrationActivitiesImpl activities) {
+    public Worker worker(
+            WorkerFactory factory,
+            OrchestrationActivitiesImpl activities,
+            RequirementOrchestratorActivitiesImpl requirementActivities,
+            AgentHarnessActivitiesImpl harnessActivities) {
         Worker worker = factory.newWorker(TASK_QUEUE);
-        worker.registerWorkflowImplementationTypes(CognitiveWorkflowImpl.class);
-        worker.registerActivitiesImplementations(activities);
+        worker.registerWorkflowImplementationTypes(CognitiveWorkflowImpl.class, OpenFinanceWorkflowImpl.class);
+        worker.registerActivitiesImplementations(activities, requirementActivities, harnessActivities);
         factory.start();
         return worker;
     }

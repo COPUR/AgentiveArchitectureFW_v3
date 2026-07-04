@@ -1,0 +1,54 @@
+@startuml enterprise_context_architecture_v3
+!include <c4/C4_Component>
+
+LAYOUT_WITH_LEGEND()
+
+title Enterprise Context Architecture - Decoupled Context Pre-flight
+
+System_Ext(jira, "Jira", "Approved epics, stories, CAB tasks, and delivery evidence")
+System_Ext(confluence, "Confluence", "Approved PRDs, HLD/LLD pages, and architecture bibles")
+System_Ext(cmdb, "CMDB / Alfabet", "Applications, topology, ownership, dependencies, and deployment targets")
+System_Ext(nebras, "Nebras / API Hub", "OPF API domains, load evidence, standards posture, and traffic class")
+System_Ext(finos, "FINOS / Business Vocabulary", "Capability, domain, control, and architecture-as-code references")
+System_Ext(policy, "Policy and Risk Sources", "CBUAE, PCI-DSS, GDPR, FAPI2, AI governance, and CISO controls")
+System_Ext(telemetry, "Runtime Telemetry", "DORA, SLO, incident, capacity, Silver Copy lag, and quality signals")
+Person_Ext(owner, "Business / EA / Data / SRE Owners", "Approve source authority, risk acceptance, context exceptions, and HITL gates")
+
+System_Boundary(eca, "Enterprise Context Architecture (ECA)") {
+    Component(registry, "Context Requirements Registry", "Metadata Store", "Captures business intent, source authority, owner, classification, freshness SLO, trust threshold, and allowed consumers.")
+    Component(graph, "Enterprise Context Graph", "Knowledge Graph / pgvector", "Links business, information, technology, governance, integration, operational, and people/org context.")
+    Component(profile, "Context Profile Assembler", "Context Service", "Builds task-scoped approved context packs for harness execution.")
+    Component(policy_gate, "Policy and Provenance Gate", "OPA / ABAC / DLP / PROV-O-style controls", "Checks usage policy, masking, HITL, trust score, lineage, and export or memory rules.")
+    Component(provenance, "Provenance Store", "Lineage and Approval Ledger", "Records source hashes, transformations, tool/model runs, approvals, and evidence pointers.")
+    Component(evidence, "Context Evidence Pack Store", "Audit Store", "Persists policy decisions, artifact hashes, generated outputs, quality metrics, and revalidation triggers.")
+}
+
+System_Boundary(harness, "Cognitive Orchestration Harness") {
+    Component(agent_harness, "AgentHarness", "Managed Harness Core", "Executes isolated task loops with dynamic tools, model routing, memory scope, and HITL pauses.")
+    Component(tools, "Dynamic Tool Domains", "Agent1-Agent10 ToolDefinitions", "Ingestion, topology, compliance, governance, quality, OPF, DevSecOps, data, SRE, and business architecture tools.")
+    Component(hooks, "ObservabilityLifecycleHooks", "Trace and Evidence Hooks", "Captures beforeToolCall and afterToolCall telemetry, token use, policy context, and evidence metadata.")
+}
+
+Rel(jira, registry, "Provides approved backlog and delivery references")
+Rel(confluence, registry, "Provides PRD/HLD/LLD source references")
+Rel(cmdb, graph, "Provides topology and ownership context")
+Rel(nebras, graph, "Provides OPF standards and load context")
+Rel(finos, graph, "Provides business and control vocabulary")
+Rel(policy, policy_gate, "Provides regulatory and AI governance controls")
+Rel(telemetry, graph, "Provides runtime and quality context")
+Rel(owner, policy_gate, "Approves exceptions, ownership, and HITL decisions")
+
+Rel(registry, graph, "Seeds context requirements and source authority")
+Rel(graph, profile, "Provides relevant approved context")
+Rel(profile, policy_gate, "Requests policy and provenance validation")
+Rel(policy_gate, provenance, "Writes lineage and approval decisions")
+Rel(policy_gate, profile, "Returns approved Context Profile")
+Rel(profile, agent_harness, "Supplies bounded Context Profile", "context_profile_id")
+
+Rel(agent_harness, tools, "Executes dynamic tool calls inside approved context")
+Rel(agent_harness, hooks, "Emits execution telemetry")
+Rel(tools, hooks, "Contributes tool result evidence")
+Rel(hooks, evidence, "Publishes Context Evidence Pack")
+Rel(evidence, provenance, "Links artifacts to source lineage")
+Rel(evidence, graph, "Triggers revalidation and drift updates")
+@enduml

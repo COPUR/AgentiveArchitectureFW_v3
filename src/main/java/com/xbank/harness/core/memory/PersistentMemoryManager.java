@@ -1,11 +1,16 @@
 package com.xbank.harness.core.memory;
 
+import com.xbank.harness.security.PiiMaskerFilter;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Implementation of MemoryManager providing Persistent Storage.
@@ -15,12 +20,22 @@ import java.nio.file.Paths;
 public class PersistentMemoryManager implements MemoryManager {
 
     private final Path memoryDir;
+    private final PiiMaskerFilter piiMaskerFilter;
 
     public PersistentMemoryManager() {
-        this.memoryDir = Paths.get("data", "agent-memory");
+        this(Paths.get("data", "agent-memory"), new PiiMaskerFilter());
+    }
+
+    public PersistentMemoryManager(Path memoryDir) {
+        this(memoryDir, new PiiMaskerFilter());
+    }
+
+    public PersistentMemoryManager(Path memoryDir, PiiMaskerFilter piiMaskerFilter) {
+        this.memoryDir = memoryDir.toAbsolutePath().normalize();
+        this.piiMaskerFilter = piiMaskerFilter;
         try {
-            if (!Files.exists(memoryDir)) {
-                Files.createDirectories(memoryDir);
+            if (!Files.exists(this.memoryDir)) {
+                Files.createDirectories(this.memoryDir);
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to initialize Persistent Memory directory", e);
@@ -29,12 +44,12 @@ public class PersistentMemoryManager implements MemoryManager {
 
     @Override
     public String loadContext(String sessionId) {
-        Path sessionFile = memoryDir.resolve(sessionId + ".txt");
+        Path sessionFile = resolveSessionFile(sessionId);
         if (Files.exists(sessionFile)) {
             try {
-                return Files.readString(sessionFile);
+                return piiMaskerFilter.mask(Files.readString(sessionFile));
             } catch (IOException e) {
-                System.err.println("Failed to read memory for session: " + sessionId);
+                System.err.println("Failed to read memory for session file: " + sessionFile.getFileName());
             }
         }
         return "";
@@ -42,11 +57,51 @@ public class PersistentMemoryManager implements MemoryManager {
 
     @Override
     public void saveContext(String sessionId, String context) {
-        Path sessionFile = memoryDir.resolve(sessionId + ".txt");
+        Path sessionFile = resolveSessionFile(sessionId);
         try {
-            Files.writeString(sessionFile, context);
+            Files.writeString(sessionFile, piiMaskerFilter.mask(context));
         } catch (IOException e) {
-            System.err.println("Failed to write memory for session: " + sessionId);
+            System.err.println("Failed to write memory for session file: " + sessionFile.getFileName());
+        }
+    }
+
+    private Path resolveSessionFile(String sessionId) {
+        Path sessionFile = memoryDir.resolve(safeSessionId(sessionId) + ".txt").normalize();
+        if (!sessionFile.startsWith(memoryDir)) {
+            throw new IllegalArgumentException("Session ID resolves outside the memory directory");
+        }
+        return sessionFile;
+    }
+
+    private String safeSessionId(String sessionId) {
+        String raw = sessionId == null ? "" : sessionId.trim();
+        if (raw.isBlank()) {
+            raw = "anonymous-session";
+        }
+
+        String cleaned = raw.replaceAll("[^A-Za-z0-9._-]", "_")
+                .replaceAll("\\.{2,}", "_");
+        if (cleaned.isBlank() || ".".equals(cleaned)) {
+            cleaned = "session";
+        }
+
+        String hash = shortHash(raw);
+        if (!cleaned.equals(raw)) {
+            cleaned = cleaned + "-" + hash;
+        }
+        if (cleaned.length() > 96) {
+            cleaned = cleaned.substring(0, 83) + "-" + hash;
+        }
+        return cleaned;
+    }
+
+    private String shortHash(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest).substring(0, 12);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is required for memory session IDs", e);
         }
     }
 }

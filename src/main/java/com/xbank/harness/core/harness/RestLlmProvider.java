@@ -28,8 +28,8 @@ public class RestLlmProvider implements LlmProvider {
     private final ObjectMapper mapper;
 
     public RestLlmProvider(
-            @Value("${llm.provider.url:https://api.openai.com/v1/chat/completions}") String endpointUrl,
-            @Value("${llm.provider.apiKey:default-key}") String apiKey,
+            @Value("${llm.provider.url:}") String endpointUrl,
+            @Value("${llm.provider.apiKey:}") String apiKey,
             @Value("${llm.provider.model:gpt-4}") String modelName) {
         this.endpointUrl = endpointUrl;
         this.apiKey = apiKey;
@@ -41,6 +41,13 @@ public class RestLlmProvider implements LlmProvider {
     @Override
     public ModelResponse invoke(String systemPrompt, String userPrompt, List<ToolDefinition> tools) {
         try {
+            if (endpointUrl == null || endpointUrl.isBlank()) {
+                return new ModelResponse(false, null, null, "LLM provider URL is not configured");
+            }
+            if (apiKey == null || apiKey.isBlank()) {
+                return new ModelResponse(false, null, null, "LLM provider API key is not configured");
+            }
+
             ObjectNode payload = mapper.createObjectNode();
             payload.put("model", modelName);
             

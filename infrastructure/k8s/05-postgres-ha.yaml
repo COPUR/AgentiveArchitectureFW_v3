@@ -29,9 +29,15 @@ spec:
         image: ankane/pgvector:latest
         env:
         - name: POSTGRES_USER
-          value: "xbank_admin"
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: username
         - name: POSTGRES_PASSWORD
-          value: "secure_ha_password"
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: password
         - name: POSTGRES_DB
           value: "memory_banks"
         ports:

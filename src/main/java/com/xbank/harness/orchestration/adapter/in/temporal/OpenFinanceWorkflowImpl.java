@@ -50,10 +50,35 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
             
             // Hot-Swappable Logic: Config defined at API level (mocked here for demonstration)
             var config = new com.xbank.harness.core.config.AgentConfiguration();
-            config.setAgentId("open-finance-agent-1");
-            config.setSystemPrompt("You are an autonomous agent responsible for orchestrating Open Finance tasks.");
-            config.setEnabledTools(java.util.Arrays.asList("query_alfabet_cmdb", "create_jira_ticket"));
-            config.setPermissions(java.util.Arrays.asList("READ_CMDB", "WRITE_JIRA"));
+            config.setAgentId("opf-automation-line");
+            config.setSystemPrompt("""
+                    You are the OPF automation line inside the X_Bank managed harness.
+                    Close the gap between the Agent-FTE harness and the ACL/Mediator layer.
+                    Sequence Agent10 business architecture, Agent6 OPF architecture, Agent7 DevSecOps, Agent8 data architecture, and Agent9 SRE review.
+                    Require HITL for regulated LFI, security, privacy, resilience, and irreversible deployment decisions.
+                    """);
+            config.setEnabledTools(java.util.List.of(
+                    "search_confluence_docs",
+                    "query_alfabet_cmdb",
+                    "search_vector_database",
+                    "agent10_business_architect",
+                    "agent6_opf_microservice_architect",
+                    "agent7_fullstack_devsecops",
+                    "agent8_data_architect",
+                    "agent9_sre_reviewer",
+                    "create_jira_ticket"));
+            config.setPermissions(java.util.List.of(
+                    "READ_CONFLUENCE",
+                    "READ_CMDB",
+                    "READ_NEBRAS_REPORTS",
+                    "WRITE_JIRA",
+                    "PROPOSE_ARCHITECTURE",
+                    "PROPOSE_DEVSECOPS",
+                    "PROPOSE_DATA_REQUIREMENTS",
+                    "PROPOSE_BUSINESS_ARCHITECTURE",
+                    "PROPOSE_SRE_BACKLOG"));
+            config.setContextProfileId(task.getContextProfileId());
+            config.setEvidencePackReferences(task.getEvidencePackReferences());
             
             // Reset state for each isolated task iteration
             isCabApproved = false;
