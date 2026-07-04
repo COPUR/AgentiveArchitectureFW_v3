@@ -135,3 +135,4 @@ This repository enforces strict, single-source-of-truth documentation. All struc
 | **[High Level Design (HLD)](x_bank-core/hld_document_v2.md)** | C4 Context/Container models, Network Flow paths, and Deployment Tier architectures. |
 | **[Low Level Design (LLD)](x_bank-core/lld_document_v2.md)** | Temporal Sequence Workflows, Component Technology matrices, and DB Data Dictionaries. |
 | **[Enterprise Governance](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v2.md)** | Human-in-the-Loop CAB requirements, 3-Year TCO CapEx/OpEx matrices, and Strategic SWOT. |
+| **[ECA Acceptance Criteria and Rollout Verification](x_bank-core/12_eca_acceptance_and_rollout_v3.md)** | End-to-end acceptance scenarios, release gates, rollout checklist, test scaffolding map, and known implementation gaps for ECA adoption. |
