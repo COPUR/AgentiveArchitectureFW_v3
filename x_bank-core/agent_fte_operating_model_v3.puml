@@ -1,0 +1,50 @@
+@startuml agent_fte_operating_model_v3
+!theme plain
+
+skinparam defaultFontName Helvetica
+skinparam activity {
+  BorderColor #222222
+  BackgroundColor #FFFFFF
+  DiamondBackgroundColor #F2F2F2
+  StartColor #222222
+  EndColor #222222
+}
+skinparam note {
+  BorderColor #777777
+  BackgroundColor #F7F7F7
+}
+
+title Agent-FTE Operating Model - EA-Agentive-Platform v3
+
+start
+:CEC / CIO / Architecture Board\nsets risk appetite, funding, operating model,\nand architecture decision authority;
+:Agent employment contract\nbounded role, approved tools, memory scope,\nstop condition, RACI owner, and evidence duty;
+
+partition "Agent-FTE Workforce" {
+  fork
+    :Agent1-Agent5 core line\ningestion, topology, compliance,\ngovernance, and quality;
+  fork again
+    :Agent10 business architecture line\ncapability, Nebras/API Hub,\nFINOS, gateway posture;
+  fork again
+    :Agent6 technical architecture line\nDDD, ACL/Mediator, outbox,\nSilver Copy, JVM, resilience;
+  fork again
+    :Agent7-Agent9 assurance line\nDevSecOps, data governance,\nSRE and production readiness;
+  end fork
+}
+
+:Employment gates\nECA context gate, versioned skill gate,\neconomy gate, HITL gate, evidence gate;
+:Platform spine\nECA Context Profile -> Managed Agent Harness ->\nModelSelector -> AiEconomyLedger -> W3C trace + epoch;
+if (Gate outcome accepted?) then (yes)
+  :CEC-ready return\naccepted ADR/HLD/LLD/evidence pack,\ntraceability, cost per outcome, and risk posture;
+else (no)
+  :Controlled stop\nbudget block, policy exception, quality gap,\nor human decision returned to Jira backlog;
+endif
+
+note right
+  Agents are employed as governed digital FTEs.
+  Humans remain accountable for risk, funding,
+  exceptions, production side effects, and acceptance.
+end note
+
+stop
+@enduml

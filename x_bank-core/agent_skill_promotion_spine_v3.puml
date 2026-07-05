@@ -1,0 +1,37 @@
+@startuml agent_skill_promotion_spine_v3
+!theme plain
+left to right direction
+
+skinparam defaultFontName Helvetica
+skinparam rectangle {
+  RoundCorner 0
+  BorderColor #222222
+  BackgroundColor #FFFFFF
+}
+skinparam note {
+  BorderColor #777777
+  BackgroundColor #F7F7F7
+}
+
+title Agent Skill Promotion Spine - EA-Agentive-Platform v3
+
+rectangle "Skill Sources\npatterns\nCAB comments\nDORA / SLO\npolicy updates" as sources
+rectangle "Proposal\nprompt pack\ntool contract\nrouting policy\nbenchmark set" as proposal
+rectangle "Evaluation\nreplayed Jira work\nquality gates\nregressions\ncost estimate" as eval
+rectangle "Risk Review\nprompt injection\nPII / CDE\nsource provenance\nmemory write" as risk
+rectangle "Approval\nAgent4\nRACI owner\nCAB / ARB\nrollback pointer" as approval
+rectangle "Canary\nbounded epics\nbudget monitor\nevidence check\nquality drift" as canary
+rectangle "Promote or Roll Back\nversioned skill pack\nregistry update\nimprovement backlog" as promote
+
+sources --> proposal
+proposal --> eval
+eval --> risk
+risk --> approval
+approval --> canary
+canary --> promote
+
+note bottom of approval
+  Skills change production behavior,
+  so promotion is governed.
+end note
+@enduml

@@ -12,12 +12,15 @@ box "Enterprise Context Architecture" #HoneyDew
     participant "Policy & Provenance\nGate" as policy
     participant "Context Evidence\nPack Store" as evidence
 end box
-box "Cognitive Orchestration Harness" #LightBlue
-    participant "Kong Agent Gateway\n(& Security LLM)" as kong
-    participant "Temporal Orchestrator\n(OpenFinanceWorkflow)" as temporal
+box "Managed Agent Harness" #LightBlue
+    participant "Kong Agent Gateway\n(policy + DLP)" as kong
+    participant "Temporal Orchestrator\n(ManagedHarnessWorkflow)" as temporal
     participant "AgentHarness\n(Managed Core)" as harness
+    participant "ModelSelector\n& ModelCatalog" as selector
+    participant "PromptContextCompiler\n& TokenEstimator" as economy_gate
     participant "Dynamic Tools\n(Ingest, Topo, Comp,\nAgent6-10)" as tools
     participant "PersistentMemoryManager" as memory
+    participant "AiEconomyLedger\n(W3C + epoch)" as ledger
     participant "RestLlmProvider" as llm
 end box
 
@@ -29,27 +32,39 @@ sources -> registry: Submit approved source references and business intent
 registry -> profile: Resolve ContextRequirements
 profile -> policy: Validate source authority, classification, freshness, trust score, HITL
 policy --> profile: Approved ContextProfile
-profile -> kong: Dispatch intent with context_profile_id and bounded task summary
+profile -> kong: Dispatch intent with context_profile_id, traceparent, tracestate, and bounded task summary
 
 == Ingestion & Translation ==
-kong -> kong: Security LLM: Scan for Prompt Injection
-kong -> temporal: Trigger OpenFinanceWorkflow(ContextProfile)
+kong -> kong: Policy scan: prompt injection, DLP, identity, quota
+kong -> temporal: Trigger ManagedHarnessWorkflow(ContextProfile, traceparent, tracestate)
 temporal -> tools: RequirementOrchestrator: translateToTasks(ContextProfile)
 tools --> temporal: Returns List<TaskDTO> (JSON Array)
 
-== Dynamic Ralph Workflow Execution (Iterative Loop) ==
+== Managed Harness Execution (Iterative Loop) ==
 loop For each Task in List<TaskDTO>
     temporal -> temporal: Generate Isolated SessionID
     temporal -> profile: Load approved profile slice for TaskDTO
     profile --> temporal: ContextProfile slice
-    temporal -> harness: executeTask(SessionID, AgentConfiguration, TaskDescription, ContextProfile)
+    temporal -> harness: executeTask(SessionID, AgentConfiguration, TaskDescription, ContextProfile, trace context)
     
     harness -> memory: loadContext(SessionID)
     memory --> harness: Previous Context / Clean State within profile scope
     
     loop Dynamic Sequencing (Max Iterations = 10)
-        harness -> llm: invoke(SystemPrompt, ContextProfile, Context, ToolDefinitions)
+        harness -> economy_gate: compile context and estimate tokens/cost
+        economy_gate --> harness: TokenEstimate and compiled context
+        harness -> selector: selectProfile(required capability, token demand, policy)
+        selector --> harness: ModelSelectionDecision
+        alt Budget, context window, or policy limit exceeded
+            harness -> ledger: record MODEL_BUDGET_BLOCK(agent, workItem, model, cost, trace, epoch)
+            harness --> temporal: Task blocked for HITL or backlog refinement
+            break
+        else Budget accepted
+            harness -> ledger: reserve estimated model-call budget
+        end
+        harness -> llm: invoke(SystemPrompt, ContextProfile, Context, ToolDefinitions, selected profile, trace headers)
         llm --> harness: ModelResponse (Tool Call or Text)
+        harness -> ledger: record MODEL_CALL(agent, workItem, selected profile, estimate, trace, epoch)
         
         alt isToolCall == true
             harness -> harness: LifecycleHooks.beforeToolCall()
@@ -57,11 +72,11 @@ loop For each Task in List<TaskDTO>
             tools -> dbs: Query external DBs
             dbs --> tools: Results
             tools --> harness: Tool Execution Result
-            harness -> harness: LifecycleHooks.afterToolCall() (Trace & Token Logging)
+            harness -> harness: LifecycleHooks.afterToolCall() (W3C Trace, Epoch & Token Logging)
             harness -> harness: Append result to Context
         else Model Returned Text
             harness -> memory: saveContext(SessionID, Final Result)
-            harness -> evidence: publishEvidencePack(profile_id, result_hash, tool_runs, policy_refs)
+            harness -> evidence: publishEvidencePack(profile_id, result_hash, tool_runs, policy_refs, economy_refs, trace_refs)
             harness --> temporal: Task Result
             break
         end
@@ -75,16 +90,17 @@ loop For each Task in List<TaskDTO>
     end
 end
 
-== OPF Automation Line ==
-temporal -> harness: executeTask(OPF Session, Agent6-Agent10 configuration, OPF domain work)
+== Open Finance Domain Automation Line ==
+temporal -> harness: executeTask(Open Finance session, Agent6-Agent10 configuration, OPF domain work)
 harness -> tools: Agent10 maps capability, Nebras/API Hub/LFI flow, gateway policy, FINOS handoff
 harness -> tools: Agent6 designs ACL/Mediator, outbox, Silver Copy, JVM guidance
 harness -> tools: Agent7 creates DevSecOps evidence plan
 harness -> tools: Agent8 creates regulated data lifecycle, provenance, projection plan
 harness -> tools: Agent9 creates SLO/JVM/T-shirt sizing/runbook/Jira add-ons
 tools --> harness: Structured OPF architecture bundle
-harness -> evidence: Publish OPF Context Evidence Pack
-harness --> temporal: OPF automation line result
+harness -> ledger: Attribute OPF agent-economy records to Jira epic/task
+harness -> evidence: Publish OPF Context Evidence Pack with cost and trace evidence
+harness --> temporal: Open Finance domain line result
 
 == Quality Audit & GitOps ==
 temporal -> argocd: Sync Approved Manifests

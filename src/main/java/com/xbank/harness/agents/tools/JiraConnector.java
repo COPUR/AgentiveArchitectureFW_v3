@@ -14,7 +14,7 @@ public class JiraConnector implements ToolDefinition {
 
     @Override
     public String getDescription() {
-        return "Creates a Jira ticket for human-in-the-loop review (e.g., CAB approval).";
+        return "Creates a Jira ticket draft for human-in-the-loop review, CAB approval, or agent-raised follow-up work.";
     }
 
     @Override
@@ -29,6 +29,14 @@ public class JiraConnector implements ToolDefinition {
                "    \"description\": {\n" +
                "      \"type\": \"string\",\n" +
                "      \"description\": \"Detailed description of what needs review.\"\n" +
+               "    },\n" +
+               "    \"issueType\": {\n" +
+               "      \"type\": \"string\",\n" +
+               "      \"description\": \"Jira issue type such as Task, Epic, Bug, Spike, Risk, Change, or Tech Debt.\"\n" +
+               "    },\n" +
+               "    \"assignee\": {\n" +
+               "      \"type\": \"string\",\n" +
+               "      \"description\": \"Optional assignee or owning group.\"\n" +
                "    }\n" +
                "  },\n" +
                "  \"required\": [\"title\", \"description\"]\n" +
@@ -38,6 +46,7 @@ public class JiraConnector implements ToolDefinition {
     @Override
     public String execute(JsonNode input) {
         String title = input.get("title").asText();
-        return "JIRA_TICKET_CREATED: " + title;
+        String issueType = input.hasNonNull("issueType") ? input.get("issueType").asText() : "Task";
+        return "JIRA_TICKET_CREATED: [" + issueType + "] " + title;
     }
 }

@@ -16,7 +16,7 @@ Container_Boundary(compliance_domain, "Compliance Domain Context") {
     Component(validator, "Regulatory Validator Core", "Spring Boot Service", "Coordinates compliance checks against PCI-DSS v4, GDPR, and CBUAE.")
     Component(vector_scanner, "Vector Rule Scanner", "Spring Data / pgvector", "Performs deterministic similarity searches against active regulatory rules.")
     Component(circuit_breaker, "Graceful Degradation Breaker", "Resilience4j", "Falls back to deterministic rules if model inference fails or times out.")
-    Component(security_filter, "Cognitive Security Filter", "Spring Security", "Validates output and trust scores before writing state back to memory.")
+    Component(security_filter, "Prompt-Injection and DLP Filter", "Spring Security", "Validates output and trust scores before writing state back to memory.")
     Component(hardstop_mgr, "Compliance Hard-Stop Manager", "GitOps Hook Trigger", "Signals pipeline build failures and freezes target ArgoCD branches upon critical violations.")
     Component(tra_generator, "TRA Report Generator", "JasperReports / iText Generator", "Compiles highly structured PDF Targeted Risk Analysis (TRA) logs.")
     Component(intent_publisher, "Intent Publisher Component", "Temporal SDK", "Publishes final audit decisions back to orchestrator.")

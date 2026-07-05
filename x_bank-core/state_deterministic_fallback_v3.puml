@@ -10,8 +10,11 @@ state Payload_Intercepted {
   Vector_Retrieval --> Model_Inference : Rules Extracted
   
   state Model_Inference {
-    [*] --> LLM_Evaluation
-    LLM_Evaluation : Evaluate Schema vs Rules via Llama-3-70B
+    [*] --> Budget_Gate
+    Budget_Gate : Estimate token demand, model route, and cost
+    Budget_Gate --> LLM_Evaluation : Within policy
+    Budget_Gate --> Budget_Blocked : Budget, context, or policy exceeded
+    LLM_Evaluation : Evaluate Schema vs Rules via selected model profile
     LLM_Evaluation --> Inference_Success : Valid output parsed
     LLM_Evaluation --> Timeout_Error : TTFT exceeds 10s SLA
     LLM_Evaluation --> Hallucination_Error : Output format invalid
@@ -19,6 +22,7 @@ state Payload_Intercepted {
 }
 
 Model_Inference --> Deterministic_Fallback : [Timeout OR Hallucination] (Circuit Breaker OPEN)
+Model_Inference --> Hard_Stop : [Budget_Blocked] (Economy Gate CLOSED)
 
 state Deterministic_Fallback {
   [*] --> Keyword_Matching
@@ -36,10 +40,17 @@ Approved_Fallback --> [*] : Publish Validation OK (Degraded Mode)
 Hard_Stop --> [*] : Publish TRA Alert & Halt Pipeline
 
 note right of Deterministic_Fallback
-  <b>Graceful Cognitive Degradation</b>
+  <b>Graceful deterministic degradation</b>
   If the LLM fails, we bypass the AI
   and rely on deterministic thresholds
   to guarantee system stability.
+end note
+
+note right of Model_Inference
+  <b>Economy Gate</b>
+  Budget blocks are not model failures.
+  They create traceable HITL or backlog
+  decisions before external spend occurs.
 end note
 
 @enduml

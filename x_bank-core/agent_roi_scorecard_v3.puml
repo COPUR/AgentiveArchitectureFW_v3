@@ -1,0 +1,36 @@
+@startuml agent_roi_scorecard_v3
+!theme plain
+left to right direction
+
+skinparam defaultFontName Helvetica
+skinparam rectangle {
+  RoundCorner 0
+  BorderColor #222222
+  BackgroundColor #FFFFFF
+}
+skinparam note {
+  BorderColor #777777
+  BackgroundColor #F7F7F7
+}
+
+title Agent ROI Scorecard - EA-Agentive-Platform v3
+
+rectangle "Work Item\nJira epic, story,\nbug, risk, change" as work
+rectangle "Pre-Call Estimate\ncontext tokens\ntool schema\nplanned output\nprojected cost" as estimate
+rectangle "Budget Decision\naccept route\nblock spend\nrequest HITL\nrefine backlog" as budget
+rectangle "Model Route\ncache / SLM\nlocal vLLM\nfrontier model\nhuman review" as route
+rectangle "Economy Ledger\nagent\nmodel profile\nwork item\ntrace + epoch" as ledger
+rectangle "CEC ROI\naccepted ADR/HLD/LLD\nrisk avoided\nevidence reused\ncycle time saved" as roi
+
+work --> estimate
+estimate --> budget
+budget --> route : approved
+budget --> ledger : blocked
+route --> ledger
+ledger --> roi
+
+note bottom of roi
+  ROI is governed outcome yield,
+  not token volume.
+end note
+@enduml

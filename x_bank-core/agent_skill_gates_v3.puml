@@ -1,0 +1,45 @@
+@startuml agent_skill_gates_v3
+!theme plain
+
+skinparam defaultFontName Helvetica
+skinparam activity {
+  BorderColor #222222
+  BackgroundColor #FFFFFF
+  DiamondBackgroundColor #F2F2F2
+  StartColor #222222
+  EndColor #222222
+}
+skinparam note {
+  BorderColor #777777
+  BackgroundColor #F7F7F7
+}
+
+title Agent Skill Improvement and Promotion Gates - EA-Agentive-Platform v3
+
+start
+:Skill sources\npattern library, DORA/SLO telemetry,\nCAB comments, defects, policy updates,\nand regulatory evidence;
+:Skill update proposal\nprompt pack, tool contract, model-routing\npolicy, or pattern-library change;
+:Offline evaluation\nbenchmark replay against prior Jira work,\nquality gates, and regression scenarios;
+:Threat and policy review\nprompt injection, data leakage,\nPII/CDE controls, and source provenance;
+:Economy review\ncost per accepted outcome, latency,\ncontext-window pressure, and quality yield;
+if (Agent4 / CAB approval?) then (approved)
+  :Promote to versioned Skill Registry\napproved skill pack with rollback pointer;
+  :Canary assignment\nbounded Jira epics, work-item budgets,\nand evidence-pack monitoring;
+  if (Canary passes?) then (yes)
+    :Improve Agent-FTE capability\nhigher accepted ADR/HLD/LLD rate,\nlower cost per outcome,\nand stronger compliance confidence;
+    :Codify accepted patterns\nupdate library, evaluation data,\nand model-routing weights;
+  else (no)
+    :Rollback\nrestore prior approved skill pack\nand create improvement backlog;
+  endif
+else (rejected)
+  :Return to proposal backlog\nwith evidence, risk, and cost findings;
+endif
+
+note right
+  Agents stay LLM and model agnostic.
+  Skills improve through governed prompt packs,
+  tools, contracts, benchmarks, and routing policy.
+end note
+
+stop
+@enduml

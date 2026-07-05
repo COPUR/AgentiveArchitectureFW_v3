@@ -76,7 +76,7 @@ public class Agent6OpfMicroservicesArchitect implements ToolDefinition {
 
         ObjectNode hld = output.putObject("hld");
         hld.put("boundedContext", domain);
-        hld.put("serviceShape", "Spring Boot Java 21 microservice using ports and adapters");
+        hld.put("serviceShape", "Spring Boot Java 26 microservice using ports and adapters");
         hld.put("aclBoundary", "Translate Agent-FTE, Nebras, CMDB, Jira, and Confluence vocabulary into OPF domain commands before domain execution.");
         hld.put("mediatorBoundary", "Publish mediator commands and outbox events instead of direct cross-domain calls.");
 
@@ -92,7 +92,7 @@ public class Agent6OpfMicroservicesArchitect implements ToolDefinition {
         silverCopy.put("reconciliation", "source hash, event id, version, trust score, and regulated lineage check");
 
         ObjectNode jvm = output.putObject("jvmGuidance");
-        jvm.put("runtime", "Java 21 LTS");
+        jvm.put("runtime", "Java 26");
         jvm.put("gc", estimatedPeakTps >= 1500 ? "ZGC or tuned G1 with container-aware memory limits" : "G1 with explicit max heap percentage");
         jvm.put("resilience", "bounded executor pools, per-downstream circuit breakers, timeout budgets, and backpressure queues");
 

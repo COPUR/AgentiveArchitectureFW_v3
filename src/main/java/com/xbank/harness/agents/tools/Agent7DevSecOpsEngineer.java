@@ -40,7 +40,7 @@ public class Agent7DevSecOpsEngineer implements ToolDefinition {
 
     @Override
     public String execute(JsonNode input) {
-        String stack = text(input, "technologyStack", "Java 21 Spring Boot");
+        String stack = text(input, "technologyStack", "Java 26 Spring Boot");
         String destination = text(input, "deploymentDestination", "OpenShift");
         String cmdbId = text(input, "cmdbApplicationId", "CMDB-UNKNOWN");
         boolean internetFacing = bool(input, "internetFacing", true);

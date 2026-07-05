@@ -17,7 +17,10 @@ public class RequirementOrchestratorActivitiesImpl implements RequirementOrchest
     public String translateToTasks(String rawRequirements) {
         String systemPrompt = "You are a technical orchestrator. Extract technical tasks from the provided Product Requirements Document (PRD). " +
                 "You MUST return the output strictly as a JSON array of objects. Each object must have a 'taskId' (string), " +
-                "'description' (string detailing the technical need), and 'status' (string, set to 'PENDING'). " +
+                "'description' (string detailing the technical need), 'status' (string, set to 'PENDING'), " +
+                "'workItemType' (one of PROJECT, INITIATIVE, EPIC, STORY, TASK, SUB_TASK, BUG, SPIKE, RISK, TECH_DEBT, CHANGE, INCIDENT), " +
+                "'jiraKey' when an existing Jira key is present, 'parentKey' when a parent is known, 'assignee' when explicitly stated, " +
+                "and 'commitments' as an array of explicit promises, due dates, or follow-up obligations. " +
                 "Do not return any markdown formatting or surrounding text, just the raw JSON array.";
         
         LlmProvider.ModelResponse response = llmProvider.invoke(systemPrompt, rawRequirements, Collections.emptyList());

@@ -1,16 +1,21 @@
 package com.xbank.harness.orchestration.adapter.in.kafka;
 
-import com.xbank.harness.orchestration.adapter.in.temporal.CognitiveWorkflow;
+import com.xbank.harness.orchestration.adapter.in.temporal.ManagedHarnessWorkflow;
 import com.xbank.harness.orchestration.config.TemporalConfig;
+import com.xbank.harness.observability.W3cTraceContext;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
 @Component
 public class IntentListener {
+    private static final Logger LOGGER = LoggerFactory.getLogger(IntentListener.class);
 
     private final WorkflowClient workflowClient;
 
@@ -18,22 +23,42 @@ public class IntentListener {
         this.workflowClient = workflowClient;
     }
 
-    @KafkaListener(topics = "temporal-intent-events", groupId = "harness-group")
-    public void listen(String intentPayload) {
-        System.out.println("Received Orchestration Intent: " + intentPayload);
+    @KafkaListener(
+            topics = "${harness.kafka.intent-topic:temporal-intent-events}",
+            groupId = "${spring.kafka.consumer.group-id:harness-group}")
+    public void listen(
+            String intentPayload,
+            @Header(name = W3cTraceContext.TRACEPARENT_HEADER, required = false) String traceparent,
+            @Header(name = W3cTraceContext.TRACESTATE_HEADER, required = false) String tracestate) {
+        W3cTraceContext traceContext = W3cTraceContext.fromOrCreate(traceparent, tracestate).nextSpan();
+        LOGGER.info("Received orchestration intent payloadLength={} traceId={} spanId={}",
+                intentPayload == null ? 0 : intentPayload.length(),
+                traceContext.traceId(),
+                traceContext.parentId());
         
         // When an intent is received, we trigger a new Temporal workflow execution
-        String workflowId = "CognitiveIntent-" + UUID.randomUUID().toString();
+        String workflowId = "EAAgentiveV3-" + UUID.randomUUID().toString();
         WorkflowOptions options = WorkflowOptions.newBuilder()
                 .setTaskQueue(TemporalConfig.TASK_QUEUE)
                 .setWorkflowId(workflowId)
                 .build();
                 
-        CognitiveWorkflow workflow = workflowClient.newWorkflowStub(CognitiveWorkflow.class, options);
+        ManagedHarnessWorkflow workflow = workflowClient.newWorkflowStub(ManagedHarnessWorkflow.class, options);
         
         // Start asynchronously
-        WorkflowClient.start(workflow::executeSdclCycle, intentPayload);
+        WorkflowClient.start(
+                workflow::executeManagedHarnessCycle,
+                intentPayload,
+                traceContext.traceparent(),
+                traceContext.tracestate());
         
-        System.out.println("Started Temporal Workflow ID: " + workflowId);
+        LOGGER.info("Started Temporal workflow workflowId={} traceId={} spanId={}",
+                workflowId,
+                traceContext.traceId(),
+                traceContext.parentId());
+    }
+
+    public void listen(String intentPayload) {
+        listen(intentPayload, null, null);
     }
 }

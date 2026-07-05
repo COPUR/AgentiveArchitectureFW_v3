@@ -5,10 +5,10 @@ import io.temporal.workflow.WorkflowInterface;
 import io.temporal.workflow.WorkflowMethod;
 
 @WorkflowInterface
-public interface OpenFinanceWorkflow {
+public interface ManagedHarnessWorkflow {
 
     @WorkflowMethod
-    String executeOpenFinanceCycle(String rawRequirements);
+    String executeManagedHarnessCycle(String rawRequirements, String traceparent, String tracestate);
 
     @SignalMethod
     void approveCab(boolean approved);

@@ -20,15 +20,27 @@ Container_Boundary(harness, "AgentHarness Core") {
     Component(config_mgr, "ConfigurationManager", "Spring Component", "Dynamically loads AgentConfiguration, System Prompts, and enables ToolDefinitions.")
     Component(memory_mgr, "PersistentMemoryManager", "Spring Component", "Loads and persists cross-session context within approved Context Profile scope.")
     Component(agent_harness, "AgentHarness", "Control Layer", "Drives the iterative loop using dynamic sequencing over the LlmProvider and approved Context Profile.")
+    Component(context_compiler, "PromptContextCompiler", "Deterministic Context Control", "Compacts memory and task context before every model call without depending on a central optimizer agent.")
+    Component(token_estimator, "TokenEstimator", "Provider-neutral Estimator", "Estimates prompt, tool schema, output, total token demand, and projected call cost.")
+    Component(model_selector, "ModelSelector and ModelCatalog", "Model-agnostic Routing", "Selects GPT, Claude, Gemini, local vLLM, or future profiles by capability, quality, benchmark, economy, latency, and context fit.")
+    Component(economy_ledger, "AiEconomyLedger", "Economy Control Plane", "Records model calls, budget blocks, agent id, Jira/work item, estimated cost, W3C trace id, and epoch event time.")
+    Component(trace_context, "W3cTraceContext and EpochTimestamp", "Observability Boundary", "Propagates traceparent/tracestate and machine-correlatable epoch timestamps through workflows and provider calls.")
     Component(hooks, "ObservabilityLifecycleHooks", "Spring Component", "Intercepts beforeToolCall and afterToolCall to track telemetry and evidence metadata.")
-    Component(llm_provider, "RestLlmProvider", "HTTP Client", "Provider-agnostic HTTP wrapper communicating with standard OpenAI-compatible REST schemas.")
+    Component(llm_provider, "RestLlmProvider", "HTTP Client", "Provider-agnostic HTTP wrapper communicating with standard OpenAI-compatible REST schemas and trace headers.")
     
     Rel(context_profile, agent_harness, "Supplies bounded Context Profile")
     Rel(agent_harness, memory_mgr, "Loads/Saves Context")
     Rel(agent_harness, config_mgr, "Fetches active configuration")
-    Rel(agent_harness, llm_provider, "Invokes LLM with Tools")
+    Rel(agent_harness, context_compiler, "Compiles bounded prompt context")
+    Rel(agent_harness, token_estimator, "Requests token and cost estimate")
+    Rel(agent_harness, model_selector, "Requests eligible model route")
+    Rel(agent_harness, economy_ledger, "Records budget decisions")
+    Rel(agent_harness, trace_context, "Creates and propagates trace context")
+    Rel(model_selector, llm_provider, "Supplies selected model profile")
+    Rel(agent_harness, llm_provider, "Invokes selected LLM with Tools")
     Rel(agent_harness, hooks, "Triggers telemetry events")
     Rel(hooks, evidence_pack, "Publishes Context Evidence Pack")
+    Rel(economy_ledger, evidence_pack, "Adds cost, token, trace, and epoch evidence")
 }
 
 Container_Boundary(tools, "Dynamic Tool Domains") {
@@ -44,7 +56,7 @@ Container_Boundary(tools, "Dynamic Tool Domains") {
     Component(sre_tool, "Agent9 SRE Tool", "SLO, JVM, DORA, T-shirt sizing, and next-release Jira planner")
 }
 
-Component(workflow, "OpenFinanceWorkflowImpl", "Temporal Workflow", "Iterates over structured task DTOs with isolated states.")
+Component(workflow, "ManagedHarnessWorkflowImpl", "Temporal Workflow", "Iterates over structured task DTOs with isolated states.")
 
 Rel(workflow, agent_harness, "Executes Task Iteration", "AgentConfiguration, TaskDescription")
 Rel(agent_harness, tools, "Dynamically calls specific tools as required by the model")

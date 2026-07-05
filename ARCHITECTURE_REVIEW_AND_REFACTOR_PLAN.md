@@ -1,6 +1,7 @@
-# X_Bank Agent-Native Architecture Framework Review and Refactor Plan
+# EA-Agentive-Platform Review and Refactor Plan
 
 Date: 2026-07-02
+Last updated: 2026-07-05
 
 ## 1. Scope
 
@@ -8,7 +9,7 @@ This review analyzed the repository as a source artifact. The review explicitly 
 
 Reviewed source artifacts:
 
-- 19 Markdown files:
+- 28 Markdown files:
   - `README.md`
   - `application_architecture_v3.md`
   - `business_architecture_v3.md`
@@ -23,17 +24,31 @@ Reviewed source artifacts:
   - `x_bank-core/6_risks_and_tech_debts_v3.md`
   - `x_bank-core/7_requirements_and_traceability_integration_v3.md`
   - `x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md`
-  - `x_bank-core/X_Bank Agent-FTE-Architect PRD_v3.md`
+  - `x_bank-core/9_opf_microservices_automation_line_v3.md`
+  - `x_bank-core/10_agent_raci_tech_stack_v3.md`
+  - `x_bank-core/11_enterprise_context_architecture_research_v3.md`
+  - `x_bank-core/12_eca_acceptance_and_rollout_v3.md`
+  - `x_bank-core/13_ai_economics_and_agent_economy_v3.md`
+  - `x_bank-core/14_twelve_factor_clean_code_jvm_resilience_v3.md`
+  - `x_bank-core/EA-Agentive-Platform PRD_v3.md`
   - `x_bank-core/agent-native-arch_v3.md`
   - `x_bank-core/ai-native-pillars_v3.md`
   - `x_bank-core/hld_document_v3.md`
   - `x_bank-core/lld_document_v3.md`
-- 8 PlantUML files:
+  - `outputs/EA-Agentive-Platform_v3_CEC_presentation_script.md`
+- 15 PlantUML files:
   - `x_bank-core/c4_context_v3.puml`
   - `x_bank-core/c4_container_v3.puml`
   - `x_bank-core/c4_component_v3.puml`
   - `x_bank-core/c4_harness_manager_v3.puml`
   - `x_bank-core/deployment_managed_harness_v3.puml`
+  - `x_bank-core/enterprise_context_architecture_v3.puml`
+  - `x_bank-core/agent_fte_operating_model_v3.puml`
+  - `x_bank-core/agent_economics_roi_v3.puml`
+  - `x_bank-core/agent_roi_scorecard_v3.puml`
+  - `x_bank-core/agent_skill_gates_v3.puml`
+  - `x_bank-core/agent_skill_promotion_spine_v3.puml`
+  - `x_bank-core/technology_control_spine_v3.puml`
   - `x_bank-core/sequence_temporal_workflow_v3.puml`
   - `x_bank-core/state_deterministic_fallback_v3.puml`
   - `x_bank-core/swot_analysis.puml`
@@ -44,11 +59,13 @@ Reviewed source artifacts:
 
 Generated `.png` and `.svg` diagrams were treated as outputs, not architectural source of truth. They should be regenerated from `.puml` after the PlantUML sources are fixed.
 
+Language baseline: the 2026-07-05 Keynote revision sets the preferred executive voice: governed architecture capacity, accountable Agent-FTE work, model-agnostic managed harness, evidence and ROI by work item, and four-gate sequencing from governed core to bounded pilot, controlled scale, and industrial adoption.
+
 ## 2. Executive Assessment
 
 The repository contains a strong target architecture narrative and a useful Spring Boot scaffold for an agent-native banking architecture harness. The documentation covers the intended BDAT/TOGAF model, PRD, HLD, LLD, ADRs, C4 diagrams, Temporal sequence flow, deterministic fallback state machine, SWOT, governance, cost model, and enterprise integrations.
 
-The implementation is not yet production-grade. It is best classified as an architectural prototype or executable scaffold. The core idea is clear: a managed agent harness with dynamic tool selection, Temporal orchestration, Kafka ingress, pgvector-backed compliance memory, and governance/quality gates. However, many controls described as mandatory in the documents are currently placeholders, mocks, or missing entirely.
+The implementation is not yet governed. It is best classified as an architectural prototype or executable scaffold. The core idea is clear: a managed agent harness with dynamic tool selection, Temporal orchestration, Kafka ingress, pgvector-backed compliance memory, and governance/quality gates. However, many controls described as mandatory in the documents are currently placeholders, mocks, or missing entirely.
 
 Verification status after the first refactor pass:
 
@@ -56,7 +73,7 @@ Verification status after the first refactor pass:
 - `mvn test -q` succeeds.
 - `mvn -q -DskipTests package` succeeds.
 
-Highest-priority conclusion: the Java/build baseline has been stabilized on Java 21 LTS. The next priorities are aligning the code with a single runtime architecture, then closing the security, compliance, and diagram correctness gaps because they are core claims of the system.
+Highest-priority conclusion: the Java/build baseline has been advanced to Java 26 with Spring Boot 4.1. The next priorities are aligning the code with a single runtime architecture, then closing the persistent metering, resilience, security, compliance, and diagram automation gaps because they are core claims of the system.
 
 ## 3. What Has Been Done Well
 
@@ -64,7 +81,7 @@ Highest-priority conclusion: the Java/build baseline has been stabilized on Java
 
 The documentation suite is broad and coherent at the concept level. It describes:
 
-- A clear architectural equation: `Agent = Model + Managed Harness + Dynamic Tools`.
+- A clear architectural equation: `Agent = Model Profile + Managed Harness + Dynamic Tools`.
 - The LFI-Sandwich architecture and the separation of prompt engineering, context engineering, and harness engineering.
 - Five bounded domains: ingestion, topology, compliance, governance, and quality.
 - Financial-sector controls: CBUAE Open Finance, PCI-DSS v4, GDPR, FAPI2, mTLS, DPoP, CDE isolation, and PII masking.
@@ -85,6 +102,12 @@ The PlantUML set covers the right diagram categories:
 - Deterministic fallback state machine
 - Deployment topology
 - SWOT mind map
+- Agent-FTE operating model
+- Agent economy and ROI control loop
+- Agent ROI scorecard for CEC-level reporting
+- Agent skill improvement and promotion gates
+- Agent skill promotion spine for deck-level explanation
+- Compact technology control spine for CEC/HLD storytelling
 
 This gives the repository a good base for architecture-as-code once the render defects and naming mismatches are fixed.
 
@@ -117,10 +140,10 @@ This is enough to serve as a working refactor base.
 
 Evidence:
 
-- `pom.xml` now sets `<java.version>21</java.version>` and compiler `<release>21</release>`.
+- `pom.xml` now sets `<java.version>26</java.version>` and compiler `<release>26</release>`.
 - Maven Enforcer now constrains the build to the supported Java and Maven baseline.
 - Mockito has been configured with the subclass mock maker for this project test setup.
-- Spring Boot parent remains `3.2.3`, so future dependency upgrades should preserve Java 21 compatibility unless the full build stack is moved together.
+- Spring Boot parent has been moved to the 4.1 line for the Java 26 baseline; future dependency upgrades should preserve the aligned JDK, Spring, Mockito, Byte Buddy, and Maven Enforcer stack.
 
 Impact:
 
@@ -130,15 +153,15 @@ Impact:
 
 Refactor direction:
 
-- Keep Java 21 LTS as the supported baseline for this version.
+- Keep Java 26 as the supported v3 baseline and run compile, test, package, and dependency checks under that toolchain.
 - Upgrade Spring Boot, Maven plugins, Mockito, and Byte Buddy together if the project later adopts a newer JDK baseline.
 - Re-run compile, test, and package as mandatory acceptance gates on every refactor.
 
 ### 4.2 Documentation Overstates Implementation Completeness
 
-The documentation frequently describes production-grade capabilities as if implemented, but source code is often empty or mocked.
+The documentation originally described several governed capabilities as if fully implemented while source code was empty, mocked, or located under different paths. The current refactor corrected the highest-noise path and status mismatches in `README.md`, `application_architecture_v3.md`, `business_architecture_v3.md`, `data_architecture_v3.md`, `strategy_and_governance_v3.md`, and `technology_architecture_v3.md`.
 
-Examples:
+Original examples found during review:
 
 - `application_architecture_v3.md` references `app/Application.java`, `app/Entities.java`, `app/evaluation/TriangleValidator.java`, and `app/evaluation/QualityGates.java`; the actual source root is `src/main/java/com/xbank/harness`.
 - `business_architecture_v3.md` references `ConfluenceAdapter`, `JiraWebhookAdapter`, and `JiraAdapter`, which do not exist.
@@ -146,6 +169,13 @@ Examples:
 - `technology_architecture_v3.md` references `app/Dockerfile` and `docker-compose.yml`, which do not exist.
 - `strategy_and_governance_v3.md` references `docs/architecture_codex.md` and `scripts/CmdbCdcListener.java`, which do not exist.
 - `README.md` advertises `data/migrations`, `scripts/SeedPgvector.java`, `scripts/CmdbCdcListener.java`, and `docker-compose up -d`, but those artifacts are absent.
+
+Current status:
+
+- Done: primary BDAT documents now point to real Java paths where code exists.
+- Done: missing Docker Compose, migration, seed, CDC, and adapter items are marked as planned/backlog instead of implemented.
+- Done: README local-start guidance now says `mvn test` is the lightweight verification path until the compose sandbox exists.
+- Remaining: add automated Markdown link/artifact validation so stale implementation claims cannot drift back in.
 
 Impact:
 
@@ -188,26 +218,29 @@ The codebase currently contains both:
 - Legacy five-agent activity classes under `src/main/java/com/xbank/harness/agents`
 - A newer managed harness under `src/main/java/com/xbank/harness/core/harness`
 
-The legacy agent classes implement the shared `AgentActivities` interface but most methods throw `UnsupportedOperationException`. `TemporalConfig` now registers the newer `OpenFinanceWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` path as well as the legacy `CognitiveWorkflowImpl`. The remaining issue is to make the managed harness path the explicit v3 runtime and quarantine unsupported legacy beans.
+The legacy agent classes implement the shared `AgentActivities` interface but most methods throw `UnsupportedOperationException`. The current refactor makes `ManagedHarnessWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` the default v3 runtime path. `CognitiveWorkflowImpl` is quarantined behind the opt-in `HARNESS_LEGACY_WORKFLOW_ENABLED` flag.
 
 Impact:
 
-- Runtime behavior is ambiguous.
-- Some classes look production-relevant but cannot safely execute.
-- The documented managed harness architecture is not the only active code path.
+- Runtime behavior is now less ambiguous at the Kafka/Temporal boundary.
+- Some legacy classes still look production-relevant but cannot safely execute.
+- The documented managed harness architecture is now the default code path, but unsupported legacy scaffolds still need removal or clearer package-level quarantine.
 
 Refactor direction:
 
-- Make the managed `AgentHarness` the primary runtime.
-- Register `OpenFinanceWorkflowImpl` and its required activities if that is the desired v3 flow.
-- Retire or adapt `src/main/java/com/xbank/harness/services` and `src/main/java/com/xbank/harness/agents` so they do not compete with the v3 design.
+- Done: make the managed `AgentHarness` the primary runtime through `ManagedHarnessWorkflowImpl`.
+- Done: update `IntentListener` to start the managed harness workflow.
+- Done: keep the legacy workflow opt-in only.
+- Remaining: retire or adapt `src/main/java/com/xbank/harness/services` and legacy `src/main/java/com/xbank/harness/agents` classes so they do not compete with the v3 design.
 - Use typed domain results instead of string status matching.
 
 ### 4.5 Security and Compliance Controls Are Mostly Empty
 
 Evidence:
 
-- `PiiMaskerFilter`, `LogSanitizer`, `CdeVerifier`, `SecurityConfig`, `QualityGates`, `DebtCalculator`, `RulesEngine`, `SlideCompiler`, `ConfluenceIngest`, and `CmdbTopographer` are empty or near-empty shells.
+- `SecurityConfig`, `DebtCalculator`, `RulesEngine`, `SlideCompiler`, `ConfluenceIngest`, and `CmdbTopographer` are empty or near-empty shells.
+- Done: `CdeVerifier` now provides deterministic CDE route checks for mTLS certificate hash, token-bound certificate hash, DPoP proof presence, and `cde:access` scope.
+- Done: `QualityGates` now provides deterministic pass/fail gates for RTM completeness, test status, security evidence, and Context Evidence Pack attachment.
 - Done: `application.yml` now reads PostgreSQL and Redis credentials from environment variables.
 - Done: `05-postgres-ha.yaml` now reads PostgreSQL credentials from a Kubernetes Secret reference.
 - Done: `01-deployment.yaml` now injects application database credentials from the same Kubernetes Secret reference.
@@ -227,7 +260,8 @@ Refactor direction:
 - Done: move database credentials to Kubernetes Secret references and environment variables.
 - Fail startup when required security configuration is absent.
 - Done: sanitize and constrain memory session IDs.
-- Add tests for IBAN, PAN, customer ID, DPoP, mTLS certificate hash, and CDE routing checks.
+- Done: add tests for IBAN/PAN-style masking, mTLS certificate hash checks, DPoP presence, required CDE scope, and CDE route behavior.
+- Remaining: customer ID masking, real DPoP JWS validation, and startup fail-fast outside local profile.
 
 ### 4.6 Domain Logic Is Still a Mock
 
@@ -308,7 +342,7 @@ Evidence:
 
 - Domain tests cover simple happy/error cases.
 - `CognitiveWorkflowImplTest` is effectively `assertTrue(true)`.
-- Mockito/toolchain failures have been addressed by the Java 21 baseline and test mock-maker configuration.
+- Mockito/toolchain failures have been addressed by the Java 26 baseline, Spring Boot 4.1 alignment, and test mock-maker configuration.
 - `AgentHarnessTest` now writes memory to a temp directory instead of `data/agent-memory` in the repo.
 - No integration tests exist for Temporal workflows, Kafka listener behavior, pgvector queries, security filters, PlantUML rendering, or Kubernetes manifest validation.
 
@@ -334,7 +368,7 @@ Goal: make the project compile, test, and package reliably on one supported JDK.
 
 Tasks:
 
-1. Done: choose Java 21 LTS as the baseline for this version.
+1. Done: choose Java 26 as the baseline for this version.
 2. Done: update `pom.xml` compiler settings and build guardrails accordingly.
 3. Done: add Maven Enforcer rules for Java and Maven versions.
 4. Keep Surefire/Failsafe configuration explicit as tests grow.
@@ -375,9 +409,9 @@ Goal: eliminate competing orchestration models.
 Tasks:
 
 1. Decide that `AgentHarness` is the v3 runtime model.
-2. Register `OpenFinanceWorkflowImpl` with Temporal if it is the intended managed-harness workflow.
+2. Done: register `ManagedHarnessWorkflowImpl` with Temporal as the default managed-harness workflow.
 3. Register `RequirementOrchestratorActivitiesImpl` and `AgentHarnessActivitiesImpl` in the Temporal worker.
-4. Update `IntentListener` to start the selected workflow and payload contract.
+4. Done: update `IntentListener` to start the selected workflow and payload contract.
 5. Remove or quarantine legacy `services` and `agents` classes that throw `UnsupportedOperationException`.
 6. Replace string result conventions with typed results and enums.
 7. Move hardcoded `AgentConfiguration` into configuration files or persistence.
@@ -395,7 +429,7 @@ Goal: make the claimed controls executable.
 Tasks:
 
 1. Implement `SecurityConfig` for the chosen security profile.
-2. Implement `CdeVerifier` with DPoP, mTLS certificate hash, and CDE route checks.
+2. Done: implement `CdeVerifier` with deterministic DPoP-presence, mTLS certificate hash, token binding, required scope, and CDE route checks.
 3. Partially done: implement `PiiMaskerFilter` for email, UAE mobile, UAE IBAN, and PAN-like data. Customer IDs and card tokens remain.
 4. Partially done: implement `LogSanitizer` as a reusable sanitizer wrapper. Logging appender/filter wiring remains.
 5. Add deterministic compliance rules for critical hard stops.
@@ -435,7 +469,7 @@ Goal: turn governance and quality claims into measurable behavior.
 
 Tasks:
 
-1. Implement `QualityGates` as blocking checks.
+1. Done: implement `QualityGates` as deterministic blocking checks.
 2. Expand `TriangleValidator` to compare PRD, Jama, code endpoints, and deployment metadata.
 3. Implement `DebtCalculator`.
 4. Replace stdout logging with structured logging and trace IDs.
@@ -493,7 +527,7 @@ Acceptance criteria:
 ## 6. Recommended First Five Pull Requests
 
 1. Build baseline PR:
-   - Done: align Java/Spring Boot/Mockito/Byte Buddy on the Java 21 baseline.
+   - Done: align Java/Spring Boot/Mockito/Byte Buddy on the Java 26 baseline.
    - Done: make compile, tests, and package pass.
    - Done: move harness memory tests to temp directories.
 
@@ -503,7 +537,7 @@ Acceptance criteria:
    - Mark target-state vs implemented capabilities.
 
 3. Runtime consolidation PR:
-   - Make managed `AgentHarness` and `OpenFinanceWorkflowImpl` the selected v3 runtime.
+   - Done: make managed `AgentHarness` and `ManagedHarnessWorkflowImpl` the selected v3 runtime.
    - Done: register required managed-harness Temporal activities.
    - Remove or disable unsupported legacy agent beans.
 
@@ -524,16 +558,20 @@ Priority 0:
 - Done: fix package failure.
 - Done: fix Mockito/Byte Buddy test failure.
 - Done: remove hardcoded database secrets.
+- Done: add production-readiness startup validation for required secrets and enabled model profiles outside the `local` profile.
+- Done: externalize Kafka bootstrap, group, topic, max-poll records, and listener concurrency through Spring configuration.
+- Done: add LLM provider timeout and bulkhead controls for JVM protection under slow-provider or burst-load scenarios.
+- Done: replace direct runtime console writes with SLF4J structured logging.
 - Done: fix broken PUML aliases.
 - Done: prevent raw memory writes of unfiltered context.
 
 Priority 1:
 
-- Consolidate Temporal workflow path.
+- Done: consolidate the default Temporal workflow path on `ManagedHarnessWorkflowImpl`.
 - Replace unsupported legacy agent methods.
-- Implement security classes.
+- Partially done: implement `CdeVerifier` and `QualityGates`; remaining security skeletons still need hardening.
 - Add Flyway migrations.
-- Fix README instructions for missing Docker Compose and scripts.
+- Done: fix README instructions for missing Docker Compose and scripts.
 - Done: register managed harness activities in Temporal.
 
 Priority 2:
@@ -541,7 +579,8 @@ Priority 2:
 - Add REST controllers and API DTOs for the documented account/card endpoints.
 - Implement typed compliance decisions.
 - Add real Confluence/Jira/Jama/Alfabet adapter ports.
-- Add structured logging and metrics.
+- Done: add structured logging in core runtime paths.
+- Add Micrometer metrics and actuator health/readiness probes.
 - Add Kubernetes headless services and probes.
 
 Priority 3:
@@ -557,12 +596,12 @@ Priority 3:
 Current maturity:
 
 - Documentation maturity: high target-state coverage, medium implementation accuracy.
-- Diagram maturity: good coverage, needs source repair.
-- Code maturity: scaffold/prototype.
-- Security maturity: low implementation completeness.
+- Diagram maturity: good coverage, source repair in progress, render automation still needed.
+- Code maturity: scaffold/prototype with improved Twelve-Factor configuration and JVM outbound-call guardrails.
+- Security maturity: low to medium implementation completeness.
 - Data maturity: low to medium.
 - Platform maturity: early manifest scaffold.
-- Test maturity: low to medium, currently blocked by toolchain.
+- Test maturity: medium scaffold coverage, no longer blocked by the Java toolchain.
 
 Recommended next state:
 

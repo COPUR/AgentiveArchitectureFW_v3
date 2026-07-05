@@ -1,6 +1,7 @@
 package com.xbank.harness.core.harness;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.xbank.harness.observability.W3cTraceContext;
 import java.util.List;
 
 /**
@@ -20,6 +21,15 @@ public interface LlmProvider {
      * @return The raw response from the model, or the name of the tool it decided to call along with arguments.
      */
     ModelResponse invoke(String systemPrompt, String userPrompt, List<ToolDefinition> tools);
+
+    default ModelResponse invoke(String systemPrompt, String userPrompt, List<ToolDefinition> tools, LlmModelProfile modelProfile) {
+        return invoke(systemPrompt, userPrompt, tools);
+    }
+
+    default ModelResponse invoke(String systemPrompt, String userPrompt, List<ToolDefinition> tools,
+                                 LlmModelProfile modelProfile, W3cTraceContext traceContext) {
+        return invoke(systemPrompt, userPrompt, tools, modelProfile);
+    }
     
     class ModelResponse {
         public final boolean isToolCall;

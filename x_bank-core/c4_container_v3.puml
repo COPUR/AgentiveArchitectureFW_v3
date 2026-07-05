@@ -3,14 +3,14 @@
 
 LAYOUT_WITH_LEGEND()
 
-title Container Diagram - X_Bank Agent-Native Architecture
+title Container Diagram - EA-Agentive-Platform Architecture
 
-System_Boundary(harness_boundary, "Cognitive Orchestration Harness") {
-    Container(agent_gateway, "Kong Agent Gateway & Security LLM", "Kong API Gateway / vLLM", "Manages agent fleet, routes traffic, and enforces Cognitive Security & Streaming DLP.")
-    Container(agent_harness_core, "AgentHarness Core", "Java 21 / Spring Boot", "Consumes approved Context Profiles, executes dynamic tool loops, and emits Context Evidence Packs.")
+System_Boundary(harness_boundary, "Managed Agent Harness") {
+    Container(agent_gateway, "Kong Agent Gateway", "API gateway / policy enforcement", "Routes traffic and enforces prompt-injection, DLP, identity, quota, and tool-call policies.")
+    Container(agent_harness_core, "AgentHarness Core", "Managed runtime / Spring Boot", "Consumes approved Context Profiles, executes dynamic tool loops, enforces model/economy gates, and emits Context Evidence Packs.")
     
-    Container(ingestion_domain, "Ingestion Domain Agent", "Spring Boot / Hexagonal DDD", "Autonomous intent-driven agent mapping logical features to BIAN service domains.")
-    Container(topology_domain, "Topology Domain Agent", "Spring Boot / Hexagonal DDD", "Autonomous intent-driven agent querying CMDB and drafting low-level design schemas.")
+    Container(ingestion_domain, "Ingestion Domain Agent", "Spring Boot / Hexagonal DDD", "Governed intent-driven agent mapping logical features to BIAN service domains.")
+    Container(topology_domain, "Topology Domain Agent", "Spring Boot / Hexagonal DDD", "Governed intent-driven agent querying CMDB and drafting low-level design schemas.")
     Container(compliance_domain, "Compliance Domain Agent", "Spring Boot / Hexagonal DDD", "Intercepts workflows, executes pgvector compliance audits, and blocks pipelines.")
     Container(governance_domain, "Governance Domain Agent", "Spring Boot / Hexagonal DDD", "Orchestrates sign-offs, verifies OIDC RBAC, and manages Human-in-the-Loop workflows.")
     Container(quality_domain, "Quality Domain Agent", "Spring Boot / Hexagonal DDD", "Performs Semantic Triangle checks and tracks workload amplification metrics.")
@@ -24,6 +24,8 @@ System_Boundary(harness_boundary, "Cognitive Orchestration Harness") {
     ContainerDb(memory_banks, "Persistent Memory Banks", "pgvector / Qdrant", "Long-Term Memory with strict write filters, trust scoring, and active regulatory vector texts.")
     Container(orchestration_domain, "Orchestration Domain (Temporal + Kafka)", "Temporal + Kafka (MSK)", "Manages real-time intent-driven workflows and stateful long-running execution.")
     
+    Container(model_catalog, "Model Catalog and Selector", "Model-agnostic routing", "Routes GPT, Claude, Gemini, local vLLM, and future profiles by capability, quality, benchmark, economy, latency, and context fit.")
+    Container(ai_economy, "AI Economy Ledger", "Token and cost metering", "Records model calls, budget blocks, estimated spend, W3C trace ids, epoch timestamps, agent id, and Jira/work-item attribution.")
     Container(semantic_cache, "Semantic Vector Cache", "Redis / Vector Search", "Caches semantic representations of prompts to bypass heavy model inference.")
     Container(local_llm, "Stateless Compute Cascades (Mixture of Experts) (Cascades)", "vLLM / SLM + LLaMA", "Mixture of Experts: Fast SLMs for simple tasks, local LLaMA-3-70B for complex reasoning.")
 }
@@ -63,6 +65,9 @@ Rel(evidence_pack, context_graph, "Triggers drift and revalidation updates in")
 Rel(agent_gateway, agent_harness_core, "Routes secure task execution to")
 Rel(agent_gateway, semantic_cache, "Checks for similar intents in")
 Rel(agent_gateway, orchestration_domain, "Initiates secure workflow intent in")
+Rel(agent_harness_core, model_catalog, "Selects model profile through")
+Rel(model_catalog, local_llm, "Routes eligible local/private profiles to")
+Rel(agent_harness_core, ai_economy, "Records estimates, spend, and budget decisions in")
 Rel(ingestion_domain, context_profile, "Consumes approved PRD source context from")
 Rel(orchestration_domain, agent_harness_core, "Dispatches task iterations to")
 Rel(orchestration_domain, ingestion_domain, "Dispatches ingestion intent to")

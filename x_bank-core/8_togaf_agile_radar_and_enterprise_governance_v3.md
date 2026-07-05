@@ -1,12 +1,12 @@
-Part 8: TOGAF 10 Agile, Tech Radar, & Enterprise Governance - X_Bank Agent-Native Architecture
-8.1 TOGAF 10 — Agile Practices Integration
-Under TOGAF 10 agile practices, enterprise architecture is transformed from static, heavyweight documentation into an iterative, dynamic, and continuous feedback loop. The Cognitive Orchestration Harness achieves this by implementing:
+# Part 8: TOGAF 10 Agile, Tech Radar, & Enterprise Governance - EA-Agentive-Platform Architecture
+## 8.1 TOGAF 10 — Agile Practices Integration
+Under TOGAF 10 agile practices, enterprise architecture is transformed from static, heavyweight documentation into an iterative, dynamic, and continuous feedback loop. The Managed Agent Harness achieves this by implementing:
 
-	•	Cognitive Guardrails over Gatekeepers: Replacing manual design reviews with automated, intent-driven Multi-Agent workflows.
-	•	Architecture-as-Code (AaC): Storing HLD/LLD configurations, ADRs, and BIAN-compliant metadata in the Git repository as machine-readable JSON schemas, allowing the architecture to evolve alongside code.
+- Automated governance guardrails over Gatekeepers: Replacing manual design reviews with automated, intent-driven Multi-Agent workflows.
+- Architecture-as-Code (AaC): Storing HLD/LLD configurations, ADRs, and BIAN-compliant metadata in the Git repository as machine-readable JSON schemas, allowing the architecture to evolve alongside code.
 
 
-8.2 Agile Scrum & TOGAF Collaboration (Meetings in ADM & SDLC)
+## 8.2 Agile Scrum & TOGAF Collaboration (Meetings in ADM & SDLC)
 The framework integrates Agile Scrum ceremonies directly with the phases of the TOGAF Architecture Development Method (ADM):
 
                      ┌──────────────────────────────────────────────┐
@@ -53,46 +53,46 @@ The framework integrates Agile Scrum ceremonies directly with the phases of the 
 
                      └──────────────────────────────────────────────┘
 
-	•	Sprint Planning (ADM Phase A: Vision / Phase B-D: BDAT Architecture):
-	•	Process: Product owners approve PRDs via the Comala Workflow. The Blueprint Creator App transfers values to a structured table.
-	•	Agent Action: Agent 1 (Ingestion) intercepts this event, maps capabilities to BIAN boundaries using SLMs, and checks Jama Software for previous capability reuse. Programmatic Jira backlog cards are generated, preventing redundant engineering.
-	•	Daily Standup (ADM Phase G: Implementation Governance):
-	•	Process: Engineers execute commits on feature branches.
-	•	Agent Action: In the CI/CD pipeline, Agent 3 (Regulatory Gate) and Agent 5 (Cognitive Quality) run continuous scans. If any code bypasses CDE boundaries or introduces raw PII in logging targets, a pipeline hard-stop is triggered, and a TRA is generated, instantly alerting the team during standup.
-	•	Sprint Review & Demo (ADM Phase E: Opportunities & Solutions / Phase F: Migration Planning):
-	•	Process: Deploying working software increments to standard staging environments.
-	•	Agent Action: Agent 4 manages the Human-in-the-Loop workflows, pausing execution until stakeholders formally approve the logical drift. Agent 5 executes a Semantic Triangle Check.
-	•	Mandatory Board Artifacts: The workflow requires explicit review of the Intent-Driven Sequence UML (`sequence_temporal_workflow_v3.puml`) and Cognitive Circuit Breaker State Diagram (`state_deterministic_fallback_v3.puml`) before IdP CAB sign-off is permitted.
+- Sprint Planning (ADM Phase A: Vision / Phase B-D: BDAT Architecture):
+- Process: Product owners approve PRDs via the Comala Workflow. The Blueprint Creator App transfers values to a structured table.
+- Agent Action: Agent 1 (Ingestion) intercepts this event, maps capabilities to BIAN boundaries using SLMs, and checks Jama Software for previous capability reuse. Programmatic Jira backlog cards are generated, preventing redundant engineering.
+- Daily Standup (ADM Phase G: Implementation Governance):
+- Process: Engineers execute commits on feature branches.
+- Agent Action: In the CI/CD pipeline, Agent 3 (Regulatory Gate) and Agent 5 (Architecture Quality) run continuous scans. If any code bypasses CDE boundaries or introduces raw PII in logging targets, a pipeline hard-stop is triggered, and a TRA is generated, instantly alerting the team during standup.
+- Sprint Review & Demo (ADM Phase E: Opportunities & Solutions / Phase F: Migration Planning):
+- Process: Deploying working software increments to standard staging environments.
+- Agent Action: Agent 4 manages the Human-in-the-Loop workflows, pausing execution until stakeholders formally approve the logical drift. Agent 5 executes a Semantic Triangle Check.
+- Mandatory Board Artifacts: The workflow requires explicit review of the Intent-Driven Sequence UML (`sequence_temporal_workflow_v3.puml`) and deterministic compliance breaker State Diagram (`state_deterministic_fallback_v3.puml`) before IdP CAB sign-off is permitted.
 
 ![Sequence Diagram](sequence_temporal_workflow_v3.svg)
 
 
 ![State Diagram](state_deterministic_fallback_v3.svg)
 
-	•	Sprint Retrospective (ADM Phase H: Architecture Change Management):
-	•	Process: Analyzing team velocity, quality, workload amplification, and technical debt.
-	•	Agent Action: Agent 5 computes Workload Amplification metrics and SRE bottleneck summaries to optimize Autonomous Platform Automation (APA). Simultaneously, our Debt Management Engine calculates code-quality debt scores to automatically insert refactoring cards into the next sprint's backlog.
+- Sprint Retrospective (ADM Phase H: Architecture Change Management):
+- Process: Analyzing team velocity, quality, workload amplification, and technical debt.
+- Agent Action: Agent 5 computes Workload Amplification metrics and SRE bottleneck summaries to optimize Autonomous Platform Automation (APA). Simultaneously, our Debt Management Engine calculates code-quality debt scores to automatically insert refactoring cards into the next sprint's backlog.
 
 
 
-### 8.3 X_Bank Enterprise Tech Radar
+### 8.3 EA-Agentive-Platform Enterprise Tech Radar
 
 | **ADOPT** (Standard Production Use) | **TRIAL** (Sandbox / Pilots) | **ASSESS** (Proof of Concept) | **HOLD** (Deprecated / Decommissioning) |
 | :--- | :--- | :--- | :--- |
-| Temporal Workflows | Security LLM Gateway | gVisor K8s runtimes | Static Temporal Workflows |
+| Temporal Workflows | Policy and DLP Gateway | gVisor K8s runtimes | Static Temporal Workflows |
 | SPIFFE ID Zero Trust | WASM Sandboxed Agents | Braintrust AI Tracing | Plaintext PII Logs |
 | Vector DBs (`pgvector`) | Semantic Vector Caching | DPoP Token-Bindings | Unencrypted S3 Buckets |
 | Fast SLMs (Local Compute) | | | |
 
 
-8.4 Debt Management & Strategic Decision Helper
+## 8.4 Debt Management & Strategic Decision Helper
 8.4.1 Business Vertical Follow-up
-Our agents track capabilities across our three primary business verticals: Corporate Banking, Retail Payments, and Open Wealth. This provides the C-level and business leads with immediate visibility into the technical status, Cognitive Security posture, and regulatory compliance posture of each line of business.
+Our agents track capabilities across our three primary business verticals: Corporate Banking, Retail Payments, and Open Wealth. This provides the C-level and business leads with immediate visibility into the technical status, security-control posture, and regulatory compliance posture of each line of business.
 8.4.2 Debt Management Engine
 The Debt Management Engine programmatically audits the repository, calculating an overall Technical Debt Index (TDI): $$\text{TDI} = \sum (\text{Component Complexity} \times \text{Risk Weight})$$
 
-	•	Identified Debt (Cards Domain): Monolithic co-located tables with direct Oracle DB schema couplings are assigned a Critical Risk Weight (1.0).
-	•	Action Plan: The engine automatically creates an epic card in Jira labeled TECH-DEBT-REFACTOR to prioritize Strangler Fig decoupling tasks.
+- Identified Debt (Cards Domain): Monolithic co-located tables with direct Oracle DB schema couplings are assigned a Critical Risk Weight (1.0).
+- Action Plan: The engine automatically creates an epic card in Jira labeled TECH-DEBT-REFACTOR to prioritize Strangler Fig decoupling tasks.
 8.4.3 Strategic Decision Helper (Build vs. Buy alternative matrix)
 For newly proposed services, the agent utilizes a weighted trade-off analysis matrix:
 
@@ -123,8 +123,8 @@ Total Cost (3yr TCO)
 hosting must remain local.
 Weighted Score
 100%
-2.75
-1.70
+## 2.75
+## 1.70
 
 
 
@@ -139,7 +139,7 @@ To secure CAB approval for large-scale AI deployment, the Agent 4 Governor valid
 | :--- | :--- | :--- | :--- |
 | **AWS EKS GPU Reserved Instances (RIs)** | 3-Year upfront commitment for `p4d.24xlarge` GPU nodes running localized LLaMA-3 models. | **$315,000** | High Upfront. Eliminates unpredictable per-token SaaS pricing. |
 | **Temporal Enterprise License** | Upfront enterprise licensing for high-availability multi-agent worker orchestration. | **$85,000** | Moderate Upfront. |
-| **Kong API Gateway Enterprise** | Licensing for advanced Security LLM plugins (Prompt Injection filtering). | **$60,000** | Moderate Upfront. |
+| **Kong API Gateway Enterprise** | Licensing for advanced policy, prompt-injection, and DLP plugins. | **$60,000** | Moderate Upfront. |
 | **Integration Architecture Setup** | One-time development cost for Kafka CDC and BIAN domain mapping. | **$120,000** | High Upfront. |
 
 #### **OpEx (Operational Expenditures) - Ongoing Run Costs**
@@ -153,19 +153,19 @@ To secure CAB approval for large-scale AI deployment, the Agent 4 Governor valid
 > [!WARNING]
 > By purchasing upfront AWS RIs (**CapEx**), we heavily reduce the long-term operational cost of LLM inference (**OpEx**). If we relied purely on SaaS LLM tokens (e.g., OpenAI/Anthropic), the high volume of LLD architecture scans by Agent 3 would result in unbounded, catastrophic OpEx scaling over a 3-year term.
 
-8.5 Software AG Alfabet & CMDB CDC Integration
+## 8.5 Software AG Alfabet & CMDB CDC Integration
 8.5.1 API-Driven Alfabet Updates
 Our Enterprise Architecture is fully integrated with Software AG Alfabet to prevent "design drift":
 
-	•	Upon a successful ArgoCD GitOps deployment sync, Agent 4 triggers a POST payload to Software AG Alfabet REST APIs:
-	•	POST /alfabet/api/v3/applications/{appId}/interfaces
-	•	The payload registers the updated active API gateway endpoints, BIAN service mappings, and schemas directly in the enterprise catalog, automating standard TOGAF ADM Phase G reporting.
+- Upon a successful ArgoCD GitOps deployment sync, Agent 4 triggers a POST payload to Software AG Alfabet REST APIs:
+- POST /alfabet/api/v3/applications/{appId}/interfaces
+- The payload registers the updated active API gateway endpoints, BIAN service mappings, and schemas directly in the enterprise catalog, automating standard TOGAF ADM Phase G reporting.
 8.5.2 CMDB Change Data Capture (CDC) Synchronization
 To keep our logical model aligned with physical runtime assets, we implement a Change Data Capture (CDC) loop:
 
-	•	CMDB Updates: Any physical infrastructure changes (e.g., new container node groups or RDS read-replicas) are captured on the CMDB (ServiceNow) layer.
-	•	Event Broadcast: The CMDB publishes a CDC event to the Apache Kafka cmdb-cdc-updates topic.
-	•	Agent Reconciliation: Agent 5 consumes this event and runs a Semantic Triangle Check comparing the newly detected physical resources with our logical Git-driven HLD schemas. Any unauthorized modifications are logged as "Drift Deviations" in our Tech Radar.
+- CMDB Updates: Any physical infrastructure changes (e.g., new container node groups or RDS read-replicas) are captured on the CMDB (ServiceNow) layer.
+- Event Broadcast: The CMDB publishes a CDC event to the Apache Kafka cmdb-cdc-updates topic.
+- Agent Reconciliation: Agent 5 consumes this event and runs a Semantic Triangle Check comparing the newly detected physical resources with our logical Git-driven HLD schemas. Any unauthorized modifications are logged as "Drift Deviations" in our Tech Radar.
 
 
 
@@ -180,4 +180,46 @@ To ensure executive alignment, Agent 4 validates the strategic risk posture of t
 
 | **Opportunities** (External) | **Threats** (External) |
 | :--- | :--- |
-| - Zero-Touch Software Lifecycle<br>- Massive Speed-to-Market<br>- Automated Artifact Traceability | - Cloud LLM Latency (TTFT)<br>- Model Hallucinations (mitigated by Agent 3)<br>- Vendor Lock-in (Kong/Temporal) |
+| - Governed architecture capacity<br>- Faster evidence-backed delivery<br>- Automated Artifact Traceability | - Cloud LLM Latency (TTFT)<br>- Model Hallucinations (mitigated by Agent 3)<br>- Provider or control-plane lock-in |
+
+### 8.7 CEC Agent-FTE Operating Model
+
+For CEC and CIO discussion, EA-Agentive-Platform v3 should be presented as an **agent employment operating model**, not only as an AI toolchain. The platform employs bounded Agent-FTEs under human accountability, with ECA context gates, skill-pack promotion gates, budget gates, HITL gates, and evidence gates.
+
+![Agent-FTE Operating Model](agent_fte_operating_model_v3.svg)
+
+| Board Concern | Operating Model Response |
+| :--- | :--- |
+| Accountability | Humans remain accountable for funding, risk appetite, production side effects, exceptions, and acceptance. |
+| Regulatory confidence | ECA Context Profiles and Context Evidence Packs preserve source authority, policy decisions, approvals, model/tool activity, and artifact hashes. |
+| Delivery speed | Agent-FTEs reduce queue time for ADRs, HLD/LLD drafts, DevSecOps evidence, data contracts, and SRE readiness packs. |
+| Spend control | Economy gates estimate and block cost before external model invocation; spend is attributed by agent, model profile, and Jira work item. |
+| Skill quality | Skills are versioned, evaluated, threat-reviewed, economy-reviewed, canaried, and rollback-capable. |
+
+### 8.8 AI Economics, Industrial Enablement, and ROI
+
+The industrial effect of Codex-style agentic delivery is not that an LLM writes documents faster. The effect is that architecture work becomes a measurable production system: context is governed, reasoning is routed, evidence is generated, spend is metered, and improvement loops are captured.
+
+![Agent Economy and ROI Diagram](agent_economics_roi_v3.svg)
+
+| Economic Dimension | Board-Level KPI | Why It Matters |
+| :--- | :--- | :--- |
+| Cost per accepted decision | Spend per accepted ADR, HLD, LLD, or control decision. | Converts token spend into architecture throughput and quality. |
+| Cost per evidence pack | Spend per regulator/audit-ready evidence bundle. | Makes compliance production cost visible and controllable. |
+| Risk avoided | Findings caught before implementation or release. | Measures value from preventing rework, incidents, and regulatory exposure. |
+| Evidence reuse | Percentage of approved prior context/evidence reused. | Reduces repeat analysis, token demand, and audit inconsistency. |
+| Model mix | Frontier, mid-tier, SLM, cache, and deterministic fallback utilization. | Proves model agnosticism and prevents expensive default routing. |
+
+### 8.9 Agent Skill Improvement Gates
+
+Agent skill improvement is governed through architecture change management. No prompt, tool, pattern library, or model-routing change is treated as casual runtime tuning when it can alter production guardrails, evidence quality, cost, or regulatory posture.
+
+![Agent Skill Gates](agent_skill_gates_v3.svg)
+
+| Promotion Gate | Minimum Evidence |
+| :--- | :--- |
+| Offline evaluation | Replayed Jira tasks, acceptance-rate delta, regression result, and quality gate result. |
+| Threat and policy review | Prompt-injection, data leakage, PII/CDE, source-provenance, and memory-write findings. |
+| Economy review | Cost, latency, model-route, context-window pressure, and quality-yield comparison. |
+| Agent4 / CAB approval | RACI owner, approval record, canary scope, rollback pointer, and exceptions. |
+| Canary monitoring | Evidence-pack completeness, budget exceptions, quality drift, and rollback decision. |

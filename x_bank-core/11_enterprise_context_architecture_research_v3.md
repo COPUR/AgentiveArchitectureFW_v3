@@ -4,9 +4,9 @@
 
 The attached diagram introduces **Enterprise Context Architecture (ECA)** as a cross-cutting architectural perspective for Enterprise AI. Its central claim is strong and useful for Bank-IT: **AI does not need more raw data first; it needs the right governed context.**
 
-In this project, ECA should be treated as the missing architecture layer between business intent, enterprise information, platform systems, and agentic execution. It does not replace TOGAF ADM, and it is not another autonomous agent. It is a decoupled context layer that sits across every ADM phase and makes context explicit, reusable, governed, and measurable before the `AgentHarness` invokes model/tool loops.
+In this project, ECA should be treated as the missing architecture layer between business intent, enterprise information, platform systems, and agentic execution. It does not replace TOGAF ADM, and it is not an Agent-FTE or execution agent. It is a decoupled context layer that sits across every ADM phase and makes context explicit, reusable, governed, and measurable before the `AgentHarness` invokes model/tool loops.
 
-For X_Bank, ECA becomes the architecture discipline that answers:
+For EA-Agentive-Platform, ECA becomes the architecture discipline that answers:
 
 - Which business intent is the AI or agent acting on?
 - Which information is authoritative, current, classified, and semantically understood?
@@ -17,7 +17,7 @@ For X_Bank, ECA becomes the architecture discipline that answers:
 
 ## 11.1.1 ECA Vision, Mission, and Principles
 
-**ECA Vision**: every X_Bank AI, agent, and architecture decision is grounded in the right governed enterprise context, so autonomy is explainable, auditable, regulator-ready, and aligned to business intent.
+**ECA Vision**: every EA-Agentive-Platform AI, agent, and architecture decision is grounded in the right governed enterprise context, so autonomy is explainable, auditable, regulator-ready, and aligned to business intent.
 
 **ECA Mission**: create and operate the enterprise context layer that converts approved business, information, technology, governance, integration, operational, and people/org signals into minimal, trusted, policy-enforced context products for TOGAF ADM and Agent1-Agent10 execution.
 
@@ -35,7 +35,7 @@ ECA principles:
 
 ## 11.1.2 Canonical ECA Definitions
 
-These definitions are canonical for X_Bank V3 documentation and should be used consistently across strategy, business architecture, agent prompts, generated HLD/LLD artifacts, DevSecOps evidence, data contracts, and SRE reviews.
+These definitions are canonical for EA-Agentive-Platform V3 documentation and should be used consistently across strategy, business architecture, agent prompts, generated HLD/LLD artifacts, DevSecOps evidence, data contracts, and SRE reviews.
 
 | Term | Canonical Definition | Required Governance Properties |
 | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ These definitions are canonical for X_Bank V3 documentation and should be used c
 - Context below the required trust threshold can be used only for discovery; it cannot drive final architecture outputs, deployment gates, automated remediation, or external communication.
 - Any change to a `ContextContract`, mandatory source, policy control, operational state, or business owner can invalidate the dependent `ContextProfile` and trigger revalidation of derived artifacts.
 - Memory writes are denied unless the payload is sanitized, classified, trust-scored, provenance-linked, and explicitly allowed by the active contract.
-- Tool calls and autonomous side effects must stay inside the active `ContextProfile`, pass gateway and policy checks, attach a `ContextEvidencePack`, and retain a deterministic stop path.
+- Tool calls and external side effects must stay inside the active `ContextProfile`, pass gateway and policy checks, attach a `ContextEvidencePack`, and retain a deterministic stop path.
 
 ## 11.2 Reading of the Attachment
 
@@ -120,7 +120,7 @@ For security, ECA aligns with Zero Trust Architecture because access should be r
 
 ## 11.5 ECA as the Context Layer for This Project
 
-The current X_Bank architecture already has many ECA ingredients:
+The current EA-Agentive-Platform architecture already has many ECA ingredients:
 
 - Agent1 ingests requirements from Jira and Confluence.
 - Agent2 assembles topology and CMDB context.
@@ -229,7 +229,7 @@ Recommended fields:
 | Agent2 | Topology Mapper | Infrastructure and Topology Agent | Baseline topology, CMDB map, LLD skeleton | Application dependencies, database/service map, integration topology, topology confidence notes | Translate logical requirements into current-state and target-state technology context |
 | Agent3 | Compliance Gate | Regulatory Compliance Gate | Compliance decision, remediation plan, hard-stop evidence | Policy findings, rule hits, TRA trigger, masked or remediated payload guidance | Enforce CBUAE, PCI-DSS, GDPR, FAPI2, PII/CDE, and AI memory-write controls |
 | Agent4 | HITL Governor | Human-in-the-Loop Governance Facilitator | Approval workflow, CAB/ARB evidence, voter validation | Approval status, rejection notes, governance audit trail, Jira sign-off updates | Coordinate human approvals for regulated, sensitive, risky, or irreversible decisions |
-| Agent5 | Quality Auditor | Cognitive Quality and DORA Auditor | Semantic Triangle report, quality gate, DORA telemetry | Spec/code drift findings, deployment metrics, quality score, workload amplification signals | Verify that implementation, approved design, and runtime quality remain aligned |
+| Agent5 | Quality Auditor | Architecture Quality and DORA Auditor | Semantic Triangle report, quality gate, DORA telemetry | Spec/code drift findings, deployment metrics, quality score, workload amplification signals | Verify that implementation, approved design, and runtime quality remain aligned |
 | Agent6 | OPF Service Architect | OPF Microservices HLD/LLD Architect | OPF HLD/LLD, ACL/Mediator design, Silver Copy plan | Ports/adapters, commands/events, outbox contract, JVM/resilience guidance, load estimate | Design governed OPF microservices that close the Agent-FTE to ACL/Mediator gap |
 | Agent7 | DevSecOps Planner | FullStack Brand-Agnostic DevSecOps Engineer | DevSecOps delivery plan, security evidence model, deployment controls | SAST/SCA/SBOM/IaC/container/API gates, release evidence, CMDB destination mapping | Prepare secure, auditable, brand-agnostic delivery and deployment paths |
 | Agent8 | Data Architect | Regulated LFI Data Architect | Data contract pack, lifecycle model, projection/indexing plan | Data requirements, ABAC/provenance model, retention/lineage, Silver Copy controls | Govern regulated LFI data across creation, processing, sharing, retention, archival, and deletion |
@@ -320,7 +320,7 @@ Add context metrics:
 
 | Layer | Recommended Stack | Purpose |
 | :--- | :--- | :--- |
-| Context ingestion | Java 21, Spring Boot, Confluence/Jira/CMDB/Nebras clients | Pull and normalize enterprise context |
+| Context ingestion | Managed harness runtime, Confluence/Jira/CMDB/Nebras clients | Pull and normalize enterprise context |
 | Durable workflow | Temporal | Pause and resume context validation, HITL approvals, and revalidation |
 | Event backbone | Kafka/MSK | Publish context-change, policy-change, topology-change, and architecture-change events |
 | Metadata store | PostgreSQL | Store context requirements, approvals, classifications, contracts, and lineage pointers |

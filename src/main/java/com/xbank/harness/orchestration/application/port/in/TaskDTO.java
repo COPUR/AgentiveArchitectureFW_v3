@@ -11,6 +11,11 @@ public class TaskDTO implements Serializable {
     private String description;
     private String status;
     private String relatedPrd;
+    private String jiraKey;
+    private String workItemType;
+    private String parentKey;
+    private String assignee;
+    private List<String> commitments = new ArrayList<>();
     private String contextProfileId;
     private List<String> evidencePackReferences = new ArrayList<>();
 
@@ -34,6 +39,26 @@ public class TaskDTO implements Serializable {
 
     public String getRelatedPrd() { return relatedPrd; }
     public void setRelatedPrd(String relatedPrd) { this.relatedPrd = relatedPrd; }
+
+    public String getJiraKey() { return jiraKey; }
+    public void setJiraKey(String jiraKey) { this.jiraKey = jiraKey; }
+
+    public String getWorkItemType() { return workItemType; }
+    public void setWorkItemType(String workItemType) { this.workItemType = workItemType; }
+
+    public String getParentKey() { return parentKey; }
+    public void setParentKey(String parentKey) { this.parentKey = parentKey; }
+
+    public String getAssignee() { return assignee; }
+    public void setAssignee(String assignee) { this.assignee = assignee; }
+
+    public List<String> getCommitments() {
+        return commitments == null ? List.of() : commitments;
+    }
+
+    public void setCommitments(List<String> commitments) {
+        this.commitments = commitments == null ? new ArrayList<>() : new ArrayList<>(commitments);
+    }
 
     public String getContextProfileId() { return contextProfileId; }
     public void setContextProfileId(String contextProfileId) { this.contextProfileId = contextProfileId; }

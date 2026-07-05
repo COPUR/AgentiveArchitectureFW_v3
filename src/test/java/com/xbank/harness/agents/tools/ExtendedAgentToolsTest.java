@@ -36,7 +36,7 @@ class ExtendedAgentToolsTest {
     void agent7CreatesBrandAgnosticDevSecOpsPipeline() throws Exception {
         JsonNode input = mapper.readTree("""
                 {
-                  "technologyStack": "Java 21 Spring Boot, PostgreSQL, Kafka",
+                  "technologyStack": "Java 26 Spring Boot, PostgreSQL, Kafka",
                   "deploymentDestination": "OpenShift",
                   "cmdbApplicationId": "APP-OPF-401",
                   "internetFacing": true
@@ -128,5 +128,61 @@ class ExtendedAgentToolsTest {
         assertTrue(result.get("envoyGatewayPolicies").get("xdsStyleConfig").asText().contains("route"));
         assertTrue(result.get("finosAlignment").get("calm").asText().contains("architecture-as-code"));
         assertTrue(result.get("hldInputsForAgents").get("agent9").asText().contains("T-shirt"));
+    }
+
+    @Test
+    void jiraClassifierDistinguishesBugEpicAndProjectWork() throws Exception {
+        JiraWorkItemClassifier classifier = new JiraWorkItemClassifier();
+
+        JsonNode bug = mapper.readTree(classifier.execute(mapper.readTree("""
+                {
+                  "jiraKey": "EA-401",
+                  "title": "Bug: payment authorization fails for valid consent",
+                  "description": "Regression after release, actual result is 500 error."
+                }
+                """)));
+        JsonNode epic = mapper.readTree(classifier.execute(mapper.readTree("""
+                {
+                  "jiraKey": "EA-402",
+                  "title": "Epic: Open Finance consent journey",
+                  "description": "Capability spanning TPP onboarding, LFI consent, and customer journey."
+                }
+                """)));
+        JsonNode project = mapper.readTree(classifier.execute(mapper.readTree("""
+                {
+                  "title": "New project setup for EA-Agentive-Platform partner onboarding",
+                  "description": "Create project charter, delivery owner, and governance model."
+                }
+                """)));
+
+        assertEquals("BUG", bug.get("workItemType").asText());
+        assertEquals("EPIC", epic.get("workItemType").asText());
+        assertEquals("PROJECT", project.get("workItemType").asText());
+        assertEquals("PROJECT_CONTAINER", project.get("jiraEntity").asText());
+    }
+
+    @Test
+    void jiraAgentUpdatePreparesCommitmentAndMasksSensitiveText() throws Exception {
+        JiraAgentUpdateTool tool = new JiraAgentUpdateTool();
+
+        JsonNode result = mapper.readTree(tool.execute(mapper.readTree("""
+                {
+                  "jiraKey": "EA-501",
+                  "agentId": "agent9-sre-reviewer",
+                  "action": "COMMITMENT",
+                  "message": "Follow up load test for ali@example.com and card 4111 1111 1111 1111",
+                  "commitment": "Agent9 will add SLO burn-rate dashboard before 2026-07-10",
+                  "dueDate": "2026-07-10",
+                  "evidencePackReference": "evidence-pack://ea/501"
+                }
+                """)));
+
+        assertEquals("JIRA_AGENT_UPDATE_PREPARED", result.get("status").asText());
+        assertEquals("COMMITMENT", result.get("action").asText());
+        assertTrue(result.get("sanitizedMessage").asText().contains("[MASKED_EMAIL]"));
+        assertTrue(result.get("sanitizedMessage").asText().contains("[MASKED_PAN:1111]"));
+        assertTrue(result.get("timestampEpochMillis").asLong() > 0);
+        assertTrue(result.get("requiredPermissions").toString().contains("RECORD_COMMITMENT"));
+        assertTrue(result.get("jiraMutation").get("commitment").asText().contains("Agent9"));
     }
 }

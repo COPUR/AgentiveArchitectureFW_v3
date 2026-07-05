@@ -1,32 +1,33 @@
-# Data Architecture - X_Bank V3 Directory Mapping
+# Data Architecture - EA-Agentive-Platform v3
 
-The BDAT Data Architecture governs our database-per-service isolation, vector compliance rules, Temporal events, and zero-trust masking filters. It maps directly to our directory structure as follows:
+The data architecture governs isolation, context provenance, vector-backed compliance checks, memory write controls, Temporal event state, and evidence retention. Its purpose is to let Agent-FTEs use data safely without weakening ownership, regulatory boundaries, or auditability.
 
 ## 1. Database-Per-Service Isolation (PostgreSQL RDS Multi-AZ)
-*   **Implementation Code**: `data/migrations/`
-*   **Mechanism**: Database schemas are maintained and migrated using migration scripts inside `data/migrations/`. These scripts separate the co-located monolithic database into physically isolated schemas:
-    *   `tbl_accounts`: Created and managed using isolated schemas (matching `app/Entities.java` definitions).
+*   **Implementation Code**: Planned Flyway migrations under `src/main/resources/db/migration/`.
+*   **Implementation Status**: `pom.xml` includes Flyway, but the migration directory and schema baseline are still TODOs.
+*   **Mechanism**: Database schemas should be maintained and migrated using versioned migration scripts. These scripts separate the co-located monolithic database into physically isolated schemas:
+    *   `tbl_accounts`: Created and managed using isolated schemas (matching `src/main/java/com/xbank/harness/Entities.java` or future DTO/entity definitions).
     *   `tbl_cards` (Isolated CDE): Maintained on a physically separate RDS instance with zero database-level foreign key references to accounts.
 
 ## 2. Distributed State & Intent-Driven Temporal Workflows (ADR-002)
-*   **Implementation Code**: `app/services/TemporalOrchestrator.java`
-*   **Mechanism**: Since databases are isolated, cross-service transactions are coordinated asynchronously. The `TemporalOrchestrator.java` service consumes and publishes state change event payloads to the `temporal-intent-events` Kafka topic via Apache Kafka (AWS MSK). It enforces strict rollback operations (e.g., reversing balance reservations) upon authorization failures to maintain eventual consistency without distributed locking.
+*   **Implementation Code**: `src/main/java/com/xbank/harness/orchestration/adapter/in/kafka/IntentListener.java`, `src/main/java/com/xbank/harness/orchestration/adapter/in/temporal/ManagedHarnessWorkflowImpl.java`
+*   **Mechanism**: Since databases are isolated, cross-service transactions are coordinated asynchronously. Kafka intent events trigger the managed Temporal workflow, which delegates task execution to `AgentHarness` with isolated session state. Business-level compensating transactions remain target-state for domain microservices.
 
 ## 3. Vector Compliance Rules (pgvector)
-*   **Implementation Code**: `scripts/SeedPgvector.java` & `app/agents/tools/VectorSearchService.java`
+*   **Implementation Code**: `src/main/java/com/xbank/harness/agents/tools/VectorSearchService.java`; seed script and regulation baseline remain planned.
 *   **Mechanism**:
-    *   The `SeedPgvector.java` script vectorizes and embeds raw regulatory texts (CBUAE Circular 3/2025, PCI-DSS v4, GDPR) and seeds them into the PostgreSQL RDS instance via `data/seed_regulations.sql`.
-    *   During design evaluations, Agent 3 evaluates payloads via LLM cascades. If inference fails, it gracefully degrades to deterministic cosine-similarity rules (`app/agents/tools/VectorSearchService.java`) against these embedded compliance vectors.
+    *   A future seed process should vectorize approved regulatory texts and seed them into PostgreSQL/pgvector with provenance and version metadata.
+    *   During design evaluations, Agent 3 evaluates payloads via LLM cascades. If inference fails, it gracefully degrades to deterministic or vector-backed rules through `VectorSearchService.java` and the compliance domain.
 
 ## 4. Semantic Vector Cache (Redis/Qdrant)
-*   **Implementation Code**: `app/components/SemanticCacheManager.java`
-*   **Mechanism**: Operates ahead of the LLM inference layer at the Kong Agent Gateway. It stores previously validated prompts and their embeddings. If a structurally similar architectural intent is detected, it returns the cached response, completely bypassing the heavy LLM computation and avoiding Time-to-First-Token (TTFT) latency. Persistent Memory Banks employ strict write-filters to prevent Stored XSS.
+*   **Implementation Code**: Planned semantic cache manager; Redis configuration exists in `src/main/java/com/xbank/harness/config/CacheConfig.java` and `src/main/resources/application.yml`.
+*   **Mechanism**: The target cache operates ahead of the LLM inference layer at the gateway/control plane. It stores previously validated prompts and their embeddings. If a structurally similar architectural intent is detected, it returns the cached response, reducing Time-to-First-Token (TTFT) latency. Persistent Memory Banks employ strict write-filters to reduce stored prompt-injection and sensitive-data risk.
 
 ## 5. Zero-Trust Data Masking & Sanitization (ADR-004)
-*   **Implementation Code**: `app/security/PiiMaskerFilter.java` & `app/security/LogSanitizer.java`
+*   **Implementation Code**: `src/main/java/com/xbank/harness/security/PiiMaskerFilter.java` & `src/main/java/com/xbank/harness/security/LogSanitizer.java`
 *   **Mechanism**:
-    *   `PiiMaskerFilter.java` acts as an input filter, sanitizing and masking IBANs or customer IDs before processing.
-    *   `LogSanitizer.java` operates as a runtime interceptor programmatically scanning standard out stream buffers to replace plaintext PII or card tokens with encrypted masking tags before writing to the diagnostic logging files.
+    *   `PiiMaskerFilter.java` masks email, UAE phone, UAE IBAN, and PAN-like values before memory persistence and logging.
+    *   `LogSanitizer.java` provides a reusable sanitization wrapper. Full logging interception and encryption-backed masking remain planned hardening work.
 
 ## 6. Agent8 Regulated LFI Data Architecture
 *   **Implementation Code**: `src/main/java/com/xbank/harness/agents/tools/Agent8DataArchitect.java`

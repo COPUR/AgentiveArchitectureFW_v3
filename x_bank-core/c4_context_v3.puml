@@ -3,14 +3,14 @@
 
 LAYOUT_WITH_LEGEND()
 
-title System Context Diagram - X_Bank Agent-Native Architecture
+title System Context Diagram - EA-Agentive-Platform Architecture
 
 Person(architect, "Enterprise Architect", "Manages architectural blueprints, defines bounded specializations, and reviews complex HITL requests.")
 Person(ciso, "Compliance / CISO Office", "Audits security policies, reviews TRA reports, and controls the Deterministic Kill Switch.")
 Person(sre, "DevOps / SRE Lead", "Manages Autonomous Platform Automation (APA) and reviews Workload Amplification metrics.")
 
 System(eca, "Enterprise Context Architecture", "Decoupled context pre-flight layer: registry, profile, policy, provenance, and evidence pack.")
-System(harness, "Cognitive Orchestration Harness", "Automates E2E SDLC design, review, regulatory verification, and stateful multi-agent workflows using approved Context Profiles.")
+System(harness, "Managed Agent Harness", "Automates E2E SDLC design, review, regulatory verification, and stateful multi-agent workflows using approved Context Profiles.")
 
 System_Ext(jira, "Jira REST API", "Manages requirements backlog and engineering tasks.")
 System_Ext(confluence, "Confluence REST API", "Hosts Product Requirements Documents (PRDs) and Space Templates.")

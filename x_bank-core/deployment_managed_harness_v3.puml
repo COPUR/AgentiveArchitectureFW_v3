@@ -7,8 +7,9 @@ title Deployment Diagram for Managed Agent Harness (Kubernetes)
 
 Deployment_Node(k8s, "EKS Cluster", "Kubernetes") {
     Deployment_Node(app_ns, "Namespace: agent-harness") {
-        Deployment_Node(pod, "Agent Harness Pod", "Spring Boot / Java 21") {
-            Container(app, "Managed Harness App", "Java", "Orchestrates tasks via OpenFinanceWorkflowImpl and AgentHarness")
+        Deployment_Node(pod, "Agent Harness Pod", "Spring Boot service") {
+            Container(app, "Managed Harness App", "Managed runtime", "Orchestrates tasks via ManagedHarnessWorkflowImpl and AgentHarness")
+            Container(economy, "AI Economy Ledger", "In-memory now / metering store target", "Records token estimates, budget blocks, model-call economics, W3C trace ids, and epoch timestamps")
         }
         
         Deployment_Node(pvc, "Persistent Volume Claim") {
@@ -23,6 +24,10 @@ Deployment_Node(k8s, "EKS Cluster", "Kubernetes") {
     Deployment_Node(eca_ns, "Namespace: enterprise-context") {
          Container(eca_service, "ECA Context Service", "Java / Spring Boot", "Hosts Context Requirements Registry, Context Profile assembly, policy/provenance checks, and Context Evidence Pack storage")
          Container(eca_store, "Context Metadata and Evidence Store", "PostgreSQL / pgvector", "Stores context requirements, profile metadata, source lineage, trust scores, and evidence packs")
+    }
+
+    Deployment_Node(obs_ns, "Namespace: observability") {
+         Container(trace_pipeline, "Trace and Metrics Pipeline", "OTel / W3C Trace Context", "Correlates traceparent, tracestate, epoch timestamps, model calls, tool runs, and workflow events")
     }
 }
 
@@ -41,6 +46,9 @@ Deployment_Node(enterprise, "Enterprise Systems", "Internal Network") {
 Rel(app, memory, "Reads/Writes context (sessionId.txt)", "Filesystem Mount")
 Rel(app, temporal, "Registers Workflows/Activities", "gRPC")
 Rel(app, llm_api, "Invokes via RestLlmProvider", "HTTPS")
+Rel(app, economy, "Publishes budget and model-call records to")
+Rel(economy, trace_pipeline, "Exports trace-correlated AI economy metrics to")
+Rel(app, trace_pipeline, "Propagates W3C trace context and epoch event time to")
 Rel(app, eca_service, "Requests approved Context Profile and publishes Context Evidence Pack", "HTTPS")
 Rel(eca_service, eca_store, "Reads/writes profile metadata, lineage, trust scores, and evidence", "JDBC")
 Rel(eca_service, cmdb, "Reads approved topology context", "HTTPS")

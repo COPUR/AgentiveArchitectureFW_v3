@@ -1,0 +1,40 @@
+@startuml technology_control_spine_v3
+!theme plain
+left to right direction
+
+skinparam defaultFontName Helvetica
+skinparam rectangle {
+  RoundCorner 0
+  BorderColor #222222
+  BackgroundColor #FFFFFF
+}
+skinparam note {
+  BorderColor #777777
+  BackgroundColor #F7F7F7
+}
+
+title Technology Control Spine - EA-Agentive-Platform v3
+
+rectangle "ECA Context Profile\nsource authority\nclassification\nfreshness\nprovenance" as eca
+rectangle "Managed Agent Harness\nisolated loop\nmemory scope\ntool policy\nstop condition" as harness
+rectangle "Context + Economy Gates\nPromptContextCompiler\nTokenEstimator\nbudget + entitlement\nHITL trigger" as gates
+rectangle "Model-Agnostic Route\nModelSelector\nModelCatalog\nLlmProvider\nGPT/Claude/Gemini/vLLM" as model
+rectangle "Dynamic Tool Domains\nAgent1-Agent10\nJira follow-up\nDevSecOps/data/SRE\nOPF specialization" as tools
+rectangle "Evidence + ROI Ledger\nContextEvidencePack\nAiEconomyLedger\nW3C traceparent\nepoch event time" as evidence
+
+eca --> harness : approved input
+harness --> gates : compile and estimate
+gates --> model : accepted route
+model --> tools : tool-capable reasoning
+tools --> evidence : outputs and proof
+
+note bottom of gates
+  Deterministic controls sit before external model spend.
+end note
+
+note bottom of evidence
+  Budget blocks, approvals, model calls,
+  tool runs, and accepted outputs are
+  correlated for CEC and audit reporting.
+end note
+@enduml

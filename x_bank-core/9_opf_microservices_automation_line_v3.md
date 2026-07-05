@@ -1,8 +1,8 @@
-# Part 9: OPF Microservices Automation Line - Agents 6 to 10
+# Part 9: Open Finance Domain Automation Line - Agents 6 to 10
 
 ## 9.1 Purpose
 
-This extension closes the gap between the Agent-FTE Managed Harness and the ACL / Mediator layer. The harness now has a dedicated OPF automation line that turns approved Jira, Confluence, Nebras, CMDB, and HITL inputs into governed OPF microservice HLD/LLD artifacts, DevSecOps evidence, data requirements, and SRE release backlog. Those enterprise inputs are not passed straight into agent prompts; the decoupled ECA layer first packages them as a Context Profile with policy, provenance, freshness, classification, and trust-score controls.
+This extension closes the gap between the Agent-FTE Managed Harness and the ACL / Mediator layer. The harness now has a dedicated **Open Finance domain automation line** that turns approved Jira, Confluence, Nebras, CMDB, and HITL inputs into governed OPF microservice HLD/LLD artifacts, DevSecOps evidence, data requirements, and SRE release backlog. OPF is a regulated domain specialization of EA-Agentive-Platform, not the platform identity. Those enterprise inputs are not passed straight into agent prompts; the decoupled ECA layer first packages them as a Context Profile with policy, provenance, freshness, classification, and trust-score controls.
 
 The new line is implemented as dynamic harness tools, not as a second orchestration model:
 
@@ -33,7 +33,7 @@ The pattern catalogue is encoded in `src/main/java/com/xbank/harness/architectur
 - `https://github.com/envoyproxy/envoy`
 - `https://github.com/ozoneapi/nebras-api-specs`
 
-The repository-specific skillset applies these patterns to UAECB-regulated OPF domains:
+The repository-specific skillset applies these patterns to UAECB-regulated Open Finance/OPF domains:
 
 | Pattern | OPF Usage | Mandatory Control |
 | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ The repository-specific skillset applies these patterns to UAECB-regulated OPF d
 | Mediator | Coordinates downstream and aggregate interactions without direct service-to-service coupling. | Commands are idempotent and audited. |
 | CQRS with Transactional Outbox | Separates write model from Silver Copy projections and publishes durable events. | Outbox handlers are replayable and idempotent. |
 | Saga with Compensating Actions | Coordinates multi-service OPF workflows without distributed database locking. | Every step has idempotency, state transition events, and compensation. |
-| Database per Service | Keeps OPF write models autonomous and independently migratable. | Cross-service database reads are prohibited. |
+| Database per Service | Keeps OPF write models independently deployable and migratable. | Cross-service database reads are prohibited. |
 | Event-Sourced Audit Trail | Preserves regulated state transitions and can rebuild projections. | Events carry schema version, actor, timestamp, purpose, and replay runbook. |
 | Silver Copy Read Model | Provides governed operational read models for resilience, reporting, and reconciliation. | Lineage, trust score, retention, and reconciliation lag are stored. |
 | Field-Level Provenance and Access | Tracks regulated field changes and enforces read/write roles. | Consent-cached ABAC, readRole/writeRole, masking, and provenance are testable. |
@@ -62,8 +62,8 @@ The repository-specific skillset applies these patterns to UAECB-regulated OPF d
 
 | Agent | Responsibility | Inputs | Outputs | HITL Gate |
 | :--- | :--- | :--- | :--- | :--- |
-| Agent10 Business Architect | Defines OPF business capability, TPP/API Hub/LFI flow, Nebras alignment, Envoy-style gateway posture, and FINOS traceability before technical decomposition. | ECA Context Profile, OPF initiative, Nebras API domain, customer journey, regulatory drivers, gateway pattern, FINOS domain/control model. | Value stream, stakeholder map, Nebras mapping, gateway policies, FINOS alignment, HLD inputs for Agents 6-9, evidence-pack contribution. | Front Deployed Engineer approves capability ownership, Nebras version, gateway policy, and Jira epic decomposition. |
-| Agent6 OPF Microservices Layer HLD/LLD Software Architect | Designs OPF microservice boilerplate, ACL mappings, mediator commands, outbox topics, Silver Copies, and JVM/resilience guidance. | ECA Context Profile, Nebras load reports, HITL estimation, OPF domain, CMDB topology, downstream list. | HLD, LLD, ports/adapters, mediator contract, Silver Copy plan, JVM profile, evidence-pack contribution. | Front Deployed Engineer approves load estimate, ACL mapping, mediator command names, and Silver Copy policy. |
+| Agent10 Business Architect | Defines Open Finance/OPF business capability, TPP/API Hub/LFI flow, Nebras alignment, Envoy-style gateway posture, and FINOS traceability before technical decomposition. | ECA Context Profile, OPF initiative, Nebras API domain, customer journey, regulatory drivers, gateway pattern, FINOS domain/control model. | Value stream, stakeholder map, Nebras mapping, gateway policies, FINOS alignment, HLD inputs for Agents 6-9, evidence-pack contribution. | Front Deployed Engineer approves capability ownership, Nebras version, gateway policy, and Jira epic decomposition. |
+| Agent6 Open Finance Microservices Layer HLD/LLD Software Architect | Designs OPF microservice boilerplate, ACL mappings, mediator commands, outbox topics, Silver Copies, and JVM/resilience guidance. | ECA Context Profile, Nebras load reports, HITL estimation, OPF domain, CMDB topology, downstream list. | HLD, LLD, ports/adapters, mediator contract, Silver Copy plan, JVM profile, evidence-pack contribution. | Front Deployed Engineer approves load estimate, ACL mapping, mediator command names, and Silver Copy policy. |
 | Agent7 FullStack Brand-Agnostic DevSecOps | Builds a delivery plan from technology stack and CMDB destination without hard-coding one vendor. | ECA Context Profile, Agent6 HLD/LLD, CMDB destination, stack metadata, compliance class. | SAST/SCA/secrets/SBOM/IaC/image/DAST/policy/release evidence plan, evidence-pack contribution. | CISO/CAB approves risk acceptance and deployment evidence. |
 | Agent8 DATA Architect | Validates the LLD against Jira/Confluence data bibles and regulated LFI data lifecycle expectations. | ECA Context Profile, Agent6 LLD, Agent10 capability, approved data bible excerpts, classification, consent model, query needs. | Data requirements, contracts, lifecycle, migration needs, retention, lineage, Silver Copy model, ABAC/provenance controls, projection/indexing plan, evidence-pack contribution. | Data owner approves classification, retention, minimization, consent, field access, and lifecycle handling. |
 | SRE Agent9 | Reviews Agent6 LLD and Agent7 evidence with Nebras data, DORA metrics, center-of-excellence pillars, and SLO targets. | ECA Context Profile, LLD, DevSecOps evidence, DORA metrics, Nebras load/API Hub traffic class, data sensitivity, runtime telemetry. | SLOs, JVM tuning, SRE-agent runbooks, error budget review, HLD T-shirt size, next-release Jira add-ons, evidence-pack contribution. | SRE approves SLO, rollback, load-test, operational readiness, and HLD sizing decision. |

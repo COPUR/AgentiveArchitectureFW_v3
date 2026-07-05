@@ -1,6 +1,6 @@
 spring:
   application:
-    name: xbank-cognitive-harness
+    name: ea-agentive-platform-v3
     
   # Active-Active PostgreSQL HA Setup
   datasource:
@@ -25,15 +25,96 @@ spring:
       timeout: 2000
 
   kafka:
-    bootstrap-servers: localhost:9092 # Use MSK endpoint in prod
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
-      group-id: harness-group
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:harness-group}
+      max-poll-records: ${SPRING_KAFKA_CONSUMER_MAX_POLL_RECORDS:100}
+    listener:
+      concurrency: ${SPRING_KAFKA_LISTENER_CONCURRENCY:1}
 
 llm:
   provider:
     url: ${LLM_PROVIDER_URL:}
     apiKey: ${LLM_PROVIDER_API_KEY:}
     model: ${LLM_PROVIDER_MODEL:gpt-4}
+    connect-timeout-ms: ${LLM_PROVIDER_CONNECT_TIMEOUT_MS:2000}
+    request-timeout-ms: ${LLM_PROVIDER_REQUEST_TIMEOUT_MS:30000}
+    max-concurrent-requests: ${LLM_PROVIDER_MAX_CONCURRENT_REQUESTS:32}
+  model-catalog:
+    profiles:
+      - profile-id: frontier-gpt-architecture
+        provider: openai-compatible
+        endpoint-url: ${EA_LLM_GPT_URL:${LLM_PROVIDER_URL:}}
+        api-key: ${EA_LLM_GPT_API_KEY:${LLM_PROVIDER_API_KEY:}}
+        model-name: ${EA_LLM_GPT_MODEL:gpt-4}
+        capabilities:
+          - regulated-architecture
+          - tool-calling
+          - structured-output
+          - code-review
+        quality-score: 0.92
+        benchmark-score: 0.90
+        cost-per-1k-tokens-usd: 0.03
+        average-latency-ms: 1600
+        context-window-tokens: 128000
+        enabled: ${EA_LLM_GPT_ENABLED:true}
+      - profile-id: claude-architecture-review
+        provider: anthropic-via-compatible-gateway
+        endpoint-url: ${EA_LLM_CLAUDE_URL:${LLM_PROVIDER_URL:}}
+        api-key: ${EA_LLM_CLAUDE_API_KEY:${LLM_PROVIDER_API_KEY:}}
+        model-name: ${EA_LLM_CLAUDE_MODEL:claude-configured}
+        capabilities:
+          - regulated-architecture
+          - tool-calling
+          - long-context
+          - structured-output
+          - written-communication
+        quality-score: 0.90
+        benchmark-score: 0.88
+        cost-per-1k-tokens-usd: 0.025
+        average-latency-ms: 1800
+        context-window-tokens: 200000
+        enabled: ${EA_LLM_CLAUDE_ENABLED:false}
+      - profile-id: gemini-fast-analysis
+        provider: gemini-via-compatible-gateway
+        endpoint-url: ${EA_LLM_GEMINI_URL:${LLM_PROVIDER_URL:}}
+        api-key: ${EA_LLM_GEMINI_API_KEY:${LLM_PROVIDER_API_KEY:}}
+        model-name: ${EA_LLM_GEMINI_MODEL:gemini-configured}
+        capabilities:
+          - regulated-architecture
+          - tool-calling
+          - multimodal
+          - fast-analysis
+          - structured-output
+        quality-score: 0.84
+        benchmark-score: 0.82
+        cost-per-1k-tokens-usd: 0.015
+        average-latency-ms: 900
+        context-window-tokens: 1000000
+        enabled: ${EA_LLM_GEMINI_ENABLED:false}
+      - profile-id: local-vllm-economy
+        provider: openai-compatible-local
+        endpoint-url: ${EA_LLM_LOCAL_URL:${LLM_PROVIDER_URL:}}
+        api-key: ${EA_LLM_LOCAL_API_KEY:${LLM_PROVIDER_API_KEY:}}
+        model-name: ${EA_LLM_LOCAL_MODEL:local-configured}
+        capabilities:
+          - tool-calling
+          - structured-output
+          - low-cost
+          - data-sovereignty
+        quality-score: 0.70
+        benchmark-score: 0.68
+        cost-per-1k-tokens-usd: 0.002
+        average-latency-ms: 650
+        context-window-tokens: 32768
+        enabled: ${EA_LLM_LOCAL_ENABLED:false}
+
+harness:
+  runtime:
+    legacy-workflow-enabled: ${HARNESS_LEGACY_WORKFLOW_ENABLED:false}
+    production-validation-enabled: ${HARNESS_PRODUCTION_VALIDATION_ENABLED:true}
+  kafka:
+    intent-topic: ${HARNESS_KAFKA_INTENT_TOPIC:temporal-intent-events}
 
 ---
 spring:

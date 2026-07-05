@@ -1,5 +1,5 @@
 @startmindmap
-* X_Bank Agentive Architecture
+* EA-Agentive-Platform Architecture
 ** Strengths
 *** Strict Regulatory Guardrails (CBUAE/PCI-DSS)
 *** Deterministic State Control (Temporal)
@@ -9,11 +9,11 @@
 *** Complex K8s/Temporal Learning Curve
 left side
 ** Opportunities
-*** Zero-Touch Software Lifecycle
-*** Massive Speed-to-Market
+*** Governed architecture capacity
+*** Faster evidence-backed delivery
 *** Automated Artifact Traceability
 ** Threats
 *** Cloud LLM Latency (TTFT)
 *** Model Hallucinations (mitigated by Agent 3)
-*** Vendor Lock-in (Kong/Temporal Enterprise)
+*** Provider or control-plane lock-in
 @endmindmap

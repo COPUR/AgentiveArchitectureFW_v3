@@ -1,0 +1,41 @@
+@startuml agent_economics_roi_v3
+!theme plain
+
+skinparam defaultFontName Helvetica
+skinparam activity {
+  BorderColor #222222
+  BackgroundColor #FFFFFF
+  DiamondBackgroundColor #F2F2F2
+  StartColor #222222
+  EndColor #222222
+}
+skinparam note {
+  BorderColor #777777
+  BackgroundColor #F7F7F7
+}
+
+title Agent Economy and ROI Control Loop - EA-Agentive-Platform v3
+
+start
+:Demand signal\nJira work item, Context Profile,\nagent skill pack, and RACI owner;
+:Compile bounded context\nPromptContextCompiler removes noise\nand preserves source authority;
+:Estimate unit cost\nTokenEstimator calculates input,\ntool schema, output, total tokens,\nand projected spend;
+:Select model route\nModelSelector scores capability,\nbenchmark, quality, economy, latency,\nand context-window fit;
+if (Budget and entitlement accepted?) then (yes)
+  :Execute through LlmProvider\nmodel-agnostic call with W3C trace headers;
+  :Run dynamic tools\narchitecture, DevSecOps, data, SRE,\nJira follow-up, and evidence generation;
+  :Record economy evidence\nAiEconomyLedger captures agent, model,\nwork item, estimate, trace id, and epoch time;
+  :Measure ROI yield\ncycle-time compression, risk avoided,\nevidence reuse, quality yield,\nand cost per accepted outcome;
+  :Improve routing and context\nreuse evidence, tune model weights,\nand reduce future token demand;
+else (no)
+  :Record budget block\nno external spend, Jira/HITL decision,\nand backlog refinement evidence;
+endif
+
+note right
+  ROI is not raw token savings.
+  The executive metric is economic yield per
+  governed architecture outcome.
+end note
+
+stop
+@enduml

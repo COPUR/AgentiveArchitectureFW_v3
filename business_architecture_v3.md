@@ -1,15 +1,15 @@
-# Business Architecture & Scrum Execution - X_Bank V3 Directory Mapping
+# Business Architecture and Scrum Execution - EA-Agentive-Platform v3
 
-Within the decoupled Business Architecture of X_Bank, the agile planning lifecycle, BIAN domain alignments, and Scrum ceremonies map directly to the codebase components of our `x_bank-agent-native-architecture-framework-v3` structure:
+Business architecture is the entry point for governed agent work. It makes business intent, capability ownership, value-stream impact, Open Finance domain meaning, and stakeholder authority explicit before the managed harness executes architecture tasks.
 
 ## 0. Enterprise Context Architecture Business Mission
 
-Business Architecture is the front door for Enterprise Context Architecture (ECA). Its mission is to make business intent, capability ownership, value-stream impact, OPF domain meaning, and stakeholder authority explicit before an agent designs, validates, deploys, or recommends anything.
+Business Architecture is the front door for Enterprise Context Architecture (ECA). Its mission is to prove why the work matters, who owns the decision, which context is allowed, and which evidence is required.
 
 The ECA business vision is that every AI-generated architecture output can answer five business questions:
 
 - What business intent, capability, value stream, and KPI is this serving?
-- Which OPF, BIAN, Nebras/API Hub, LFI, TPP, and FINOS vocabulary applies?
+- Which Open Finance/OPF, BIAN, Nebras/API Hub, LFI, TPP, and FINOS vocabulary applies?
 - Who owns the decision, data, process, risk, and acceptance?
 - Which context was approved for the agent to use, and which context was excluded?
 - What evidence proves the output is still aligned to the current enterprise context?
@@ -33,10 +33,10 @@ Business Architecture therefore owns the business side of the canonical ECA arti
 - Human approval is mandatory when the agent output changes customer-facing obligations, regulated data use, partner/API Hub responsibilities, risk acceptance, or production decision authority.
 
 ## 1. Requirements Ingestion & Mapping (The Scrum Backlog)
-*   **Confluence Space Templates & PRDs**: Handled by `src/main/java/com/xbank/harness/ingestion/adapter/out/ConfluenceAdapter.java`.
+*   **Confluence Space Templates & PRDs**: Current tool boundary is `src/main/java/com/xbank/harness/agents/tools/ConfluenceConnector.java`; a dedicated ingestion adapter remains planned.
 *   **Blueprint Creator App Metadata**: Read by `src/main/java/com/xbank/harness/ingestion/application/service/IngestionService.java`.
-*   **Comala Workflows Approvals**: Listened to by `src/main/java/com/xbank/harness/governance/adapter/in/JiraWebhookAdapter.java`.
-*   **Jira Backlog Generation**: Handled by `src/main/java/com/xbank/harness/ingestion/adapter/out/JiraAdapter.java`.
+*   **Comala Workflows Approvals**: Target integration for governance webhooks; durable implementation remains planned.
+*   **Jira Backlog Generation**: Current tool boundary is `src/main/java/com/xbank/harness/agents/tools/JiraConnector.java`; a dedicated backlog adapter remains planned.
 *   **BIAN Domain Alignment**: Executed by `src/main/java/com/xbank/harness/ingestion/application/service/IngestionService.java`. Target success metric is 100% agreement when checked against standard BIAN service domains.
 
 ## 2. Scrum Ceremonies in the SDLC & ADM Cycle
@@ -51,10 +51,10 @@ Business Architecture therefore owns the business side of the canonical ECA arti
 *   **Sprint Retrospective (ADM Phase H - Change Management)**:
     *   **Mechanism**: The Quality Domain (Agent 5) computes anonymized DORA metrics and engineering bottlenecks (wait times) to protect developer psychological safety while measuring velocity.
 
-## 3. Agent10 OPF Business Architecture
+## 3. Agent10 Open Finance Business Architecture
 *   **Implementation Code**: `src/main/java/com/xbank/harness/agents/tools/Agent10BusinessArchitect.java`
 *   **Mechanism**:
-    *   Agent10 turns an OPF initiative into a business capability, value stream, stakeholder map, and TPP/API Hub/LFI responsibility model before Agent6 creates the microservice LLD.
+    *   Agent10 turns an Open Finance/OPF initiative into a business capability, value stream, stakeholder map, and TPP/API Hub/LFI responsibility model before Agent6 creates the microservice LLD.
     *   It aligns Nebras Standards APIs, Ozone Connect APIs, API Hub obligations, version/errata posture, consent traceability, and LFI data ownership.
     *   It defines Envoy-style gateway policy expectations for versioned routes, external authorization, rate limits, retries, canaries, rollback, and route-level observability.
     *   It maps FINOS-aligned business artifacts into the HLD: FDC3 contexts/intents, Common Domain Model vocabulary, Waltz portfolio metadata, Common Cloud Controls evidence, CALM architecture-as-code, TRAC D.A.P. governed-model workflow, and AI governance risks.

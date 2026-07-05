@@ -1,15 +1,19 @@
-Part 1: System Codex - X_Bank Agent-Native Architecture
-1.1 The Core Paradigm: Agent = Model + Harness + Specialization
-At X_Bank, we establish a core design principle: Agent = Model + Harness + Bounded Specialization.
+# Part 1: System Codex - EA-Agentive-Platform Architecture
+## 1.1 Architecture Equation
 
-	•	The Model (Stateless Compute Cascades): A Mixture of Experts ranging from fast Small Language Models (SLMs) for basic reasoning to large foundation models for complex structural validation.
-	•	The Harness (Cognitive Orchestration Layer): Deploys the physical infrastructure—including the Kong Agent Gateway, Multi-Agent Workflow Orchestrators (Temporal + Kafka), Persistent Memory Banks with write-filters, and strict WASM sandboxing.
-	•	Harness Engineering (Enterprise Architecture): The software development and testing practices (Zero Trust SPIFFE IDs, Human-in-the-Loop workflows, GitOps via GitHub Actions and ArgoCD) used to design, govern, and audit this secure scaffolding.
+EA-Agentive-Platform v3 establishes a simple operating model:
 
-1.1A Enterprise Context Architecture Doctrine
-Enterprise Context Architecture (ECA) is the context control plane for the X_Bank agent-native system. It adds a mandatory governed-context layer to the agent equation:
+`Agent = Model Profile + Managed Harness + Bounded Skill + Governed Context`
 
-Agent = Model + Harness + Bounded Specialization + Governed Enterprise Context.
+- Model profile: replaceable compute selected by capability, quality, benchmark, economy, latency, and context-window fit.
+- Managed harness: the controlled execution loop for tools, memory, model routing, budget gates, traceability, and stop conditions.
+- Bounded skill: the Agent-FTE role, approved tool contract, skill pack, RACI owner, and evidence duty.
+- Governed context: the ECA `ContextProfile` that defines allowed sources, classification, freshness, trust score, policy, and provenance.
+
+### 1.1A Enterprise Context Architecture Doctrine
+Enterprise Context Architecture (ECA) is the context control plane for the EA-Agentive-Platform agent-native system. It adds a mandatory governed-context layer to the agent equation:
+
+`Agent = Model Profile + Managed Harness + Bounded Skill + Governed Enterprise Context`
 
 **ECA Vision**: every agent decision is grounded in the right governed enterprise context, making AI-generated architecture explainable, auditable, regulator-ready, and aligned to business intent.
 
@@ -42,8 +46,8 @@ ECA runtime decision rules:
 - Memory writes are denied unless the active `ContextContract` allows them and the payload is sanitized, classified, trust-scored, and provenance-linked.
 - Tool calls and external side effects must remain inside the active `ContextProfile`, pass gateway/policy checks, and have a deterministic stop path.
 
-1.2 Bounded Specialization (Agent Personas)
-The ten agent personas are mapped directly to X_Bank's Bank-IT operating model and are strictly bounded by their role, allowed tools, memory scope, escalation path, stop conditions, and active `ContextProfile`. The detailed Bank-IT RACI, technology stack, knowledge skills, buzzwords, and cross-agent guardrails are maintained in [Part 10: Agent RACI, Tech Stack, and Skill Matrix](10_agent_raci_tech_stack_v3.md).
+## 1.2 Bounded Specialization (Agent Personas)
+The ten agent personas are mapped directly to the bank's Bank-IT operating model and are strictly bounded by their role, allowed tools, memory scope, escalation path, stop conditions, and active `ContextProfile`. The detailed Bank-IT RACI, technology stack, knowledge skills, buzzwords, and cross-agent guardrails are maintained in [Part 10: Agent RACI, Tech Stack, and Skill Matrix](10_agent_raci_tech_stack_v3.md).
 
 Agent Persona
 Structural Tier
@@ -56,17 +60,17 @@ Squad Tier
 Translates logical contexts into LLD schema definitions, maps active database topologies, and designs intent-driven workflow patterns.
 Agent 3: Regulatory Compliance Gate
 Guild Tier
-Acts as the Cognitive Security gate. Intercepts schemas, executes graceful degradation (circuit breakers) over vector embeddings (pgvector/Qdrant) containing CBUAE, PCI-DSS v4, and GDPR rules. Employs write-filters for Memory Banks.
+Acts as the prompt-injection and DLP gate. Intercepts schemas, executes graceful degradation (circuit breakers) over vector embeddings (pgvector/Qdrant) containing CBUAE, PCI-DSS v4, and GDPR rules. Employs write-filters for Memory Banks.
 Agent 4: HITL Governance Facilitator
 Tribe Tier
 Coordinates stakeholders via the Enterprise IdP based on role-based access controls (RBAC), managing mandatory Human-in-the-Loop approval workflows.
-Agent 5: Cognitive Quality Auditor
+Agent 5: Architecture Quality Auditor
 Chapter Tier
 Performs Semantic Triangle checks on running code and tracks Workload Amplification metrics via Autonomous Platform Automation (APA).
 Agent 10: Business Architect
 Business Architecture Tier
 Maps OPF initiatives to business capability, Nebras/API Hub/LFI flows, Envoy-style gateway posture, FINOS traceability, and HLD handoffs.
-Agent 6: OPF Microservices Architect
+Agent 6: Open Finance Microservices Architect
 Center of Excellence Tier
 Creates OPF microservice HLD/LLD, ACL mappings, mediator/outbox contracts, Silver Copies, JVM guidance, and resilience controls.
 Agent 7: FullStack DevSecOps Engineer
@@ -79,7 +83,7 @@ Agent 9: SRE Reviewer
 Reliability Tier
 Defines SLOs, error budgets, SRE-agent runbooks, JVM/runtime tuning, Nebras HLD T-shirt sizing, and next-release reliability backlog.
 
-1.3 Master Architectural Artifact Index
+## 1.3 Master Architectural Artifact Index
 All system behaviors, boundaries, and fallbacks are documented in our verified PlantUML files, which serve as the definitive design boundaries:
 - **C4 System Context**: [c4_context_v3.puml](c4_context_v3.puml)
 
@@ -97,6 +101,30 @@ All system behaviors, boundaries, and fallbacks are documented in our verified P
 
 ![Sequence Diagram](sequence_temporal_workflow_v3.svg)
 
-- **Cognitive Circuit Breaker (State)**: [state_deterministic_fallback_v3.puml](state_deterministic_fallback_v3.puml)
+- **deterministic compliance breaker (State)**: [state_deterministic_fallback_v3.puml](state_deterministic_fallback_v3.puml)
 
 ![State Diagram](state_deterministic_fallback_v3.svg)
+
+- **Agent-FTE Operating Model**: [agent_fte_operating_model_v3.puml](agent_fte_operating_model_v3.puml)
+
+![Agent-FTE Operating Model](agent_fte_operating_model_v3.svg)
+
+- **Agent Economy and ROI Control Loop**: [agent_economics_roi_v3.puml](agent_economics_roi_v3.puml)
+
+![Agent Economy and ROI Diagram](agent_economics_roi_v3.svg)
+
+- **Agent ROI Scorecard**: [agent_roi_scorecard_v3.puml](agent_roi_scorecard_v3.puml)
+
+![Agent ROI Scorecard](agent_roi_scorecard_v3.svg)
+
+- **Agent Skill Improvement Gates**: [agent_skill_gates_v3.puml](agent_skill_gates_v3.puml)
+
+![Agent Skill Gates Diagram](agent_skill_gates_v3.svg)
+
+- **Agent Skill Promotion Spine**: [agent_skill_promotion_spine_v3.puml](agent_skill_promotion_spine_v3.puml)
+
+![Agent Skill Promotion Spine](agent_skill_promotion_spine_v3.svg)
+
+- **Technology Control Spine**: [technology_control_spine_v3.puml](technology_control_spine_v3.puml)
+
+![Technology Control Spine](technology_control_spine_v3.svg)

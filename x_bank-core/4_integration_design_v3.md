@@ -1,12 +1,12 @@
-Part 4: Integration Design - X_Bank Agent-Native Architecture Framework
-4.1 BIAN Service Domain Mapping
-	•	Consumer Account Service Domain: Map logical service components to the BIAN Consumer Account schema, exposing GET /api/v1/accounts/{accountId}/balance.
-	•	Card Authorization Service Domain: Map card authorizations to the BIAN Card Authorization schema, exposing POST /api/v1/cards/authorize.
-4.2 API Security Profile & Identity Flow
-	•	All communications run strictly over Mutual TLS (mTLS) and TLS 1.3.
-	•	OAuth 2.1 access tokens are reinforced with DPoP (Demonstrating Proof-of-Possession).
-	•	Sensitive cardholder numbers (PAN) are strictly forbidden from database storage, using SHA-256 tokens instead.
-4.3 Database Entity Schemas (PostgreSQL)
+# Part 4: Integration Design - EA-Agentive-Platform
+## 4.1 BIAN Service Domain Mapping
+- Consumer Account Service Domain: Map logical service components to the BIAN Consumer Account schema, exposing GET /api/v1/accounts/{accountId}/balance.
+- Card Authorization Service Domain: Map card authorizations to the BIAN Card Authorization schema, exposing POST /api/v1/cards/authorize.
+## 4.2 API Security Profile & Identity Flow
+- All communications run strictly over Mutual TLS (mTLS) and TLS 1.3.
+- OAuth 2.1 access tokens are reinforced with DPoP (Demonstrating Proof-of-Possession).
+- Sensitive cardholder numbers (PAN) are strictly forbidden from database storage, using SHA-256 tokens instead.
+## 4.3 Database Entity Schemas (PostgreSQL)
 -- PostgreSQL: Account Service Database
 
 CREATE TABLE tbl_accounts (

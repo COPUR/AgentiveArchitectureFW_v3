@@ -3,13 +3,15 @@ package com.xbank.harness.orchestration.adapter.in.temporal;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xbank.harness.orchestration.application.port.in.TaskDTO;
+import com.xbank.harness.observability.EpochTimestamp;
+import com.xbank.harness.observability.W3cTraceContext;
 import io.temporal.workflow.Workflow;
 import io.temporal.activity.ActivityOptions;
 
 import java.time.Duration;
 import java.util.List;
 
-public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
+public class ManagedHarnessWorkflowImpl implements ManagedHarnessWorkflow {
 
     private boolean isCabApproved = false;
     private boolean cabVoteReceived = false;
@@ -27,7 +29,9 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
                     .build());
 
     @Override
-    public String executeOpenFinanceCycle(String rawRequirements) {
+    public String executeManagedHarnessCycle(String rawRequirements, String traceparent, String tracestate) {
+        W3cTraceContext workflowTraceContext = W3cTraceContext.fromOrCreate(traceparent, tracestate);
+
         // 1. Translate Raw Requirements to Structured Tasks
         var jsonTasksPayload = reqActivities.translateToTasks(rawRequirements);
         
@@ -39,7 +43,7 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
             return "Workflow Terminated: Invalid JSON payload generated for tasks.";
         }
 
-        var finalReport = new StringBuilder("OpenFinance Workflow Execution Report:\n");
+        var finalReport = new StringBuilder("EA-Agentive-Platform Managed Harness Workflow Execution Report:\n");
         
         // 2. Iterative Looping with Isolated State (Ralph Architecture + Model-Driven Harness)
         for (var task : tasks) {
@@ -50,17 +54,21 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
             
             // Hot-Swappable Logic: Config defined at API level (mocked here for demonstration)
             var config = new com.xbank.harness.core.config.AgentConfiguration();
-            config.setAgentId("opf-automation-line");
+            config.setAgentId("open-finance-domain-line");
             config.setSystemPrompt("""
-                    You are the OPF automation line inside the X_Bank managed harness.
+                    You are the Open Finance domain automation line inside the EA-Agentive-Platform managed harness.
+                    Treat Open Finance as a regulated domain specialization, not as the platform identity.
                     Close the gap between the Agent-FTE harness and the ACL/Mediator layer.
-                    Sequence Agent10 business architecture, Agent6 OPF architecture, Agent7 DevSecOps, Agent8 data architecture, and Agent9 SRE review.
+                    Sequence Agent10 business architecture, Agent6 Open Finance architecture, Agent7 DevSecOps, Agent8 data architecture, and Agent9 SRE review.
+                    Use Jira collaboration tools to classify work items, follow up existing issues, record assignments, and capture commitments.
                     Require HITL for regulated LFI, security, privacy, resilience, and irreversible deployment decisions.
                     """);
             config.setEnabledTools(java.util.List.of(
                     "search_confluence_docs",
                     "query_alfabet_cmdb",
                     "search_vector_database",
+                    "classify_jira_work_item",
+                    "record_jira_agent_update",
                     "agent10_business_architect",
                     "agent6_opf_microservice_architect",
                     "agent7_fullstack_devsecops",
@@ -71,7 +79,11 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
                     "READ_CONFLUENCE",
                     "READ_CMDB",
                     "READ_NEBRAS_REPORTS",
+                    "READ_JIRA",
                     "WRITE_JIRA",
+                    "COMMENT_JIRA",
+                    "ASSIGN_JIRA",
+                    "RECORD_COMMITMENT",
                     "PROPOSE_ARCHITECTURE",
                     "PROPOSE_DEVSECOPS",
                     "PROPOSE_DATA_REQUIREMENTS",
@@ -79,13 +91,23 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
                     "PROPOSE_SRE_BACKLOG"));
             config.setContextProfileId(task.getContextProfileId());
             config.setEvidencePackReferences(task.getEvidencePackReferences());
+            config.setWorkItemReference(workItemReference(task));
+            W3cTraceContext taskTraceContext = workflowTraceContext.nextSpan();
+            config.setTraceparent(taskTraceContext.traceparent());
+            config.setTracestate(taskTraceContext.tracestate());
+            config.setStartedEpochMillis(EpochTimestamp.now().epochMillis());
+            config.setMaxInputTokens(32000);
+            config.setMaxOutputTokens(6000);
+            config.setMaxTotalTokens(48000);
+            config.setMaxEstimatedCostUsd(2.50);
+            config.setPromptOptimizationEnabled(true);
             
             // Reset state for each isolated task iteration
             isCabApproved = false;
             cabVoteReceived = false;
             
             // Dynamic Sequencing via the Agent Harness with Context
-            var taskResult = harnessActivities.executeModelDrivenTask(sessionId, config, task.getDescription());
+            var taskResult = harnessActivities.executeModelDrivenTask(sessionId, config, taskPrompt(task));
             
             finalReport.append("  -> Harness Result: ").append(taskResult).append("\n");
             
@@ -108,5 +130,30 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
     public void approveCab(boolean approved) {
         this.isCabApproved = approved;
         this.cabVoteReceived = true;
+    }
+
+    private String taskPrompt(TaskDTO task) {
+        StringBuilder prompt = new StringBuilder(task.getDescription() == null ? "" : task.getDescription());
+        append(prompt, "Jira key", task.getJiraKey());
+        append(prompt, "Work item type", task.getWorkItemType());
+        append(prompt, "Parent key", task.getParentKey());
+        append(prompt, "Assignee", task.getAssignee());
+        if (task.getCommitments() != null && !task.getCommitments().isEmpty()) {
+            prompt.append("\nCommitments: ").append(String.join("; ", task.getCommitments()));
+        }
+        return prompt.toString();
+    }
+
+    private String workItemReference(TaskDTO task) {
+        if (task.getJiraKey() != null && !task.getJiraKey().isBlank()) {
+            return task.getJiraKey();
+        }
+        return task.getTaskId();
+    }
+
+    private void append(StringBuilder prompt, String label, String value) {
+        if (value != null && !value.isBlank()) {
+            prompt.append("\n").append(label).append(": ").append(value);
+        }
     }
 }

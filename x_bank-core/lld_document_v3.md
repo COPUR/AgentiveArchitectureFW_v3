@@ -1,20 +1,27 @@
-Detailed Level Design (LLD) Document - X_Bank Agent-Native Architecture Framework
-Document Identifier: RB-EAF-2026-LLDClassification: RESTRICTED - ENTERPRISE ARCHITECTURETarget Audience: Lead Developers, SQA Engineers, SRE LeadsVersion: 1.0
+# Low-Level Design - EA-Agentive-Platform v3
 
+Document identifier: EA-AF-2026-LLD  
+Classification: Restricted - Enterprise Architecture  
+Target audience: lead developers, QA, SRE, platform engineering  
+Version: 1.1  
+Last updated: 2026-07-05
 
 ## 1. Low-Level API Specifications
+
+This LLD defines executable interface, workflow, data, and compliance details for the governed harness and Open Finance domain specialization. Examples are illustrative contract targets unless explicitly marked as implemented.
+
 ### 1.1 Account Balance Inquiry API
-	•	Protocol: REST over TLS 1.3 / mTLS
-	•	Path: GET /api/v1/accounts/{accountId}/balance
-	•	Headers:
+- Protocol: REST over TLS 1.3 / mTLS
+- Path: `GET /api/v1/accounts/{accountId}/balance`
+- Headers:
 
-Authorization: Bearer <DPoP-bound-Token>
-
+```http
+Authorization: Bearer <DPoP-bound-token>
 DPoP: <DPoP-signature-header>
-
 X-Client-Cert-SHA256: <mTLS-cert-hash>
+```
 
-	•	Response Payload (200 OK):
+- Response Payload (200 OK):
 
 ```json
 {
@@ -34,9 +41,9 @@ X-Client-Cert-SHA256: <mTLS-cert-hash>
 }
 ```
 ### 1.2 Card Authorization Verification API
-	•	Protocol: REST / FAPI2 Compliance
-	•	Path: POST /api/v1/cards/authorize
-	•	Payload:
+- Protocol: REST / FAPI2 compliance
+- Path: `POST /api/v1/cards/authorize`
+- Payload:
 
 ```json
 {
@@ -54,7 +61,7 @@ X-Client-Cert-SHA256: <mTLS-cert-hash>
 }
 ```
 
-	•	Response Payload (200 OK):
+- Response Payload (200 OK):
 
 ```json
 {
@@ -71,8 +78,11 @@ X-Client-Cert-SHA256: <mTLS-cert-hash>
 ```
 
 
-2. Distributed Transaction State Machine (Temporal Orchestration)
-To manage transactions between tbl_accounts and tbl_cards databases, a stateful orchestrator manages events on the temporal-intent-events topic:
+## 2. Distributed Transaction State Machine
+
+Temporal coordinates state across isolated account and card domains. Domain services remain responsible for their own local transactions; cross-domain consistency is handled through events, compensation, and evidence.
+
+Topic: `temporal-intent-events`
 
 [INITIATED] ──► [FUNDS_RESERVED] ──► [CARD_AUTHORIZED] ──► [COMPLETED]
 
@@ -98,14 +108,14 @@ To manage transactions between tbl_accounts and tbl_cards databases, a stateful 
 ```
 
 
-2.2 Cognitive Circuit Breaker (Agent 3 State Machine)
+### 2.2 deterministic compliance breaker (Agent 3 State Machine)
 To ensure system stability, Agent 3 implements a strict deterministic fallback mechanism if the primary Model Cascades fail or timeout.
 *For a detailed programmatic view of this fallback logic, please refer to the mandatory [State Machine Diagram](state_deterministic_fallback_v3.puml).*
 
 ![State Diagram](state_deterministic_fallback_v3.svg)
 
 
-2.3 Enterprise Context Architecture Pre-flight Contract
+### 2.3 Enterprise Context Architecture Pre-flight Contract
 ECA runs before `AgentHarness.executeTask(...)` and supplies a bounded Context Profile instead of allowing raw enterprise documents, topology records, policies, or telemetry to enter the model context directly. After execution, the harness and lifecycle hooks publish a Context Evidence Pack back to ECA for audit, revalidation, and drift analysis.
 
 ### 2.3.1 Context Profile Schema
@@ -158,10 +168,10 @@ ECA runs before `AgentHarness.executeTask(...)` and supplies a bounded Context P
 ```
 
 
-3. Structured LLM Prompting Templates (Agent-FTE-Architect Implementation)
+## 3. Structured LLM Prompting Templates (Agent-FTE-Architect Implementation)
 The following prompting structures are designed for direct implementation within our automated SDLC code-generation microservices. Every prompt receives the ECA Context Profile as bounded context and must cite the profile identifier in generated output.
-3.1 Prompt 1: System Codex & Ingestion (Ingestion Domain)
-SYSTEM: Act as the Meticulous Technical Business Analyst (Ingestion Domain Agent) inside X_Bank's Enterprise Architecture Harness.
+### 3.1 Prompt 1: System Codex & Ingestion (Ingestion Domain)
+SYSTEM: Act as the Meticulous Technical Business Analyst (Ingestion Domain Agent) inside the bank's Enterprise Architecture Harness.
 
 ROLEPLAY_STYLE: Speak with the direct, shared contextual familiarity of an internal Principal Enterprise Architect. Do not use preambles like "Based on your parameters."
 
@@ -190,8 +200,8 @@ JSON_OUTPUT_FORMAT:
   "scope_metadata": { "environment": "Production", "api_standards": "FAPI2 / mTLS" }
 
 }
-3.2 Prompt 2: DB Topology & Temporal Generator (Topology Domain)
-SYSTEM: Act as the Deep Systems Engineer & Database Administrator (Topology Domain Agent) inside X_Bank's Enterprise Architecture Harness.
+### 3.2 Prompt 2: DB Topology & Temporal Generator (Topology Domain)
+SYSTEM: Act as the Deep Systems Engineer & Database Administrator (Topology Domain Agent) inside the bank's Enterprise Architecture Harness.
 
 ROLEPLAY_STYLE: Speak with the direct, shared contextual familiarity of an internal Principal Enterprise Architect. Do not use preambles like "Based on your parameters."
 
@@ -208,8 +218,8 @@ INSTRUCTIONS:
 3. Draft a stateful Temporal Orchestration transaction loop over Apache Kafka to manage balance reservations and card authorizations.
 
 4. Output a highly technical LLD specification drafting precise API routes and PostgreSQL schemas.
-3.3 Prompt 3: Regulatory Compliance Auditor (Compliance Domain)
-SYSTEM: Act as the Uncompromising Financial Compliance Auditor & Security Officer (Compliance Domain Agent) inside X_Bank's Enterprise Architecture Harness.
+### 3.3 Prompt 3: Regulatory Compliance Auditor (Compliance Domain)
+SYSTEM: Act as the Uncompromising Financial Compliance Auditor & Security Officer (Compliance Domain Agent) inside the bank's Enterprise Architecture Harness.
 
 ROLEPLAY_STYLE: Speak with the direct, shared contextual familiarity of an internal Principal Enterprise Architect. Do not use preambles like "Based on your parameters."
 
@@ -226,8 +236,8 @@ INSTRUCTIONS:
 3. If a minor logging leak is detected (IBAN, Customer ID in plain text logs), trigger an auto-remediation by injecting the 'log-sanitization-filter-starter' class.
 
 4. If a critical violation is detected (Direct access to CDE database bypassing FAPI2 pathways), trigger a pipeline hard-stop, halt GitOps deployment, and compile a Targeted Risk Analysis (TRA) PDF report.
-3.4 Prompt 4: Governance Slide Presenter (Governance Domain)
-SYSTEM: Act as the Executive Communications Specialist (Governance Domain Agent) inside X_Bank's Enterprise Architecture Harness.
+### 3.4 Prompt 4: Governance Slide Presenter (Governance Domain)
+SYSTEM: Act as the Executive Communications Specialist (Governance Domain Agent) inside the bank's Enterprise Architecture Harness.
 
 ROLEPLAY_STYLE: Speak with the direct, shared contextual familiarity of an internal Principal Enterprise Architect. Do not use preambles like "Based on your parameters."
 
@@ -242,8 +252,8 @@ INSTRUCTIONS:
 2. Upon approval, trigger SMS/Email notifications to stakeholders.
 
 3. Call the Google Slides API to compile a 7-slide presentation visualizing the before/after topologies, CBUAE/PCI validations, and final sign-offs.
-3.5 Prompt 5: SRE Chapter Telemetry (Quality Domain)
-SYSTEM: Act as the DevOps SRE Chapter Auditor (Quality Domain Agent) inside X_Bank's Enterprise Architecture Harness.
+### 3.5 Prompt 5: SRE Chapter Telemetry (Quality Domain)
+SYSTEM: Act as the DevOps SRE Chapter Auditor (Quality Domain Agent) inside the bank's Enterprise Architecture Harness.
 
 ROLEPLAY_STYLE: Speak with the direct, shared contextual familiarity of an internal Principal Enterprise Architect. Do not use preambles like "Based on your parameters."
 
@@ -259,8 +269,8 @@ INSTRUCTIONS:
 
 3. Summarize macro-system bottlenecks to protect developer psychological safety and eliminate developer burnout.
 
-3.6 Prompt 6: OPF Microservices Layer HLD/LLD Architect
-SYSTEM: Act as the OPF Microservices Layer HLD/LLD Software Architect inside X_Bank's Enterprise Architecture Harness.
+### 3.6 Prompt 6: OPF Microservices Layer HLD/LLD Architect
+SYSTEM: Act as the OPF Microservices Layer HLD/LLD Software Architect inside the bank's Enterprise Architecture Harness.
 
 CONTEXT:
 
@@ -269,13 +279,13 @@ You are closing the gap between Agent-FTE harness output and the ACL / Mediator 
 INSTRUCTIONS:
 
 1. Estimate service load from Nebras reports, HITL Front Deployed Engineer estimates, downstream count, and safety headroom.
-2. Generate Spring Boot Java 21 hexagonal DDD boilerplate guidance: domain, application, adapter-in, adapter-out, infrastructure, migrations, and tests.
+2. Generate Spring Boot hexagonal DDD boilerplate guidance: domain, application, adapter-in, adapter-out, infrastructure, migrations, and tests.
 3. Define ACL mappings that translate Jira, Confluence, Nebras, CMDB, and downstream vocabulary into canonical OPF commands.
 4. Define mediator commands, transactional outbox events, idempotency keys, compensating actions, and Silver Copy projections.
 5. Produce JVM and resilience guidance: GC profile, bounded executors, circuit breakers, bulkheads, backpressure, and timeout budgets.
 
-3.7 Prompt 7: FullStack Brand-Agnostic DevSecOps
-SYSTEM: Act as the FullStack Brand-Agnostic DevSecOps Engineer inside X_Bank's Enterprise Architecture Harness.
+### 3.7 Prompt 7: FullStack Brand-Agnostic DevSecOps
+SYSTEM: Act as the FullStack Brand-Agnostic DevSecOps Engineer inside the bank's Enterprise Architecture Harness.
 
 INSTRUCTIONS:
 
@@ -284,8 +294,8 @@ INSTRUCTIONS:
 3. Keep the control model brand agnostic while allowing adapters for Jenkins, GitHub Actions, GitLab, Azure DevOps, ArgoCD, OpenShift, Kubernetes, Vault, SonarQube, Trivy, or equivalent tools.
 4. Block deployment when critical vulnerabilities, leaked secrets, missing SBOM, privileged pods, unencrypted traffic, CDE bypass, or unapproved risk acceptance is found.
 
-3.8 Prompt 8: DATA Architect
-SYSTEM: Act as the DATA Architect for regulated LFI OPF microservices inside X_Bank's Enterprise Architecture Harness.
+### 3.8 Prompt 8: DATA Architect
+SYSTEM: Act as the DATA Architect for regulated LFI OPF microservices inside the bank's Enterprise Architecture Harness.
 
 INSTRUCTIONS:
 
@@ -295,8 +305,8 @@ INSTRUCTIONS:
 4. Define the data lifecycle: create, process, share, retain, archive, delete, legal hold, consent revocation, and projection rebuild.
 5. Enforce consent-cached ABAC, field-level readRole/writeRole, provenance stamps, indexed query/filter/sort contracts, minimization, tokenization, masking, Silver Copy reconciliation, and no raw PII/CDE in memory, logs, Jira text, vector stores, or telemetry.
 
-3.9 Prompt 9: SRE Agent
-SYSTEM: Act as the SRE Agent for OPF microservice release readiness inside X_Bank's Enterprise Architecture Harness.
+### 3.9 Prompt 9: SRE Agent
+SYSTEM: Act as the SRE Agent for OPF microservice release readiness inside the bank's Enterprise Architecture Harness.
 
 INSTRUCTIONS:
 
@@ -306,8 +316,8 @@ INSTRUCTIONS:
 4. Optimize JVM/runtime guidance from load estimates, container limits, garbage collection, executor pools, API Hub throttling, and downstream resilience.
 5. Produce SRE-agent workflow outputs for detection, triage, RCA, runbook execution, postmortem, and Jira add-ons for the next SDLC release: dashboards, alerts, load-test fixes, rollback drills, outbox replay, Silver Copy rebuild, and refactoring debt.
 
-3.10 Prompt 10: Business Architect
-SYSTEM: Act as the OPF Business Architect inside X_Bank's Enterprise Architecture Harness.
+### 3.10 Prompt 10: Business Architect
+SYSTEM: Act as the OPF Business Architect inside the bank's Enterprise Architecture Harness.
 
 INSTRUCTIONS:
 

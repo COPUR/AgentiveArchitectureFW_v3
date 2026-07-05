@@ -23,7 +23,7 @@ System_Boundary(eca, "Enterprise Context Architecture (ECA)") {
     Component(evidence, "Context Evidence Pack Store", "Audit Store", "Persists policy decisions, artifact hashes, generated outputs, quality metrics, and revalidation triggers.")
 }
 
-System_Boundary(harness, "Cognitive Orchestration Harness") {
+System_Boundary(harness, "Managed Agent Harness") {
     Component(agent_harness, "AgentHarness", "Managed Harness Core", "Executes isolated task loops with dynamic tools, model routing, memory scope, and HITL pauses.")
     Component(tools, "Dynamic Tool Domains", "Agent1-Agent10 ToolDefinitions", "Ingestion, topology, compliance, governance, quality, OPF, DevSecOps, data, SRE, and business architecture tools.")
     Component(hooks, "ObservabilityLifecycleHooks", "Trace and Evidence Hooks", "Captures beforeToolCall and afterToolCall telemetry, token use, policy context, and evidence metadata.")
