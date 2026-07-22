@@ -1,0 +1,58 @@
+@startuml eca_adm_agent_context_map_v3
+!theme plain
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam rectangle {
+  RoundCorner 10
+  BorderColor #1F2933
+  BackgroundColor #FFFFFF
+}
+skinparam package {
+  BorderColor #CBD5E1
+  BackgroundColor #FFFFFF
+}
+skinparam note {
+  BorderColor #6B7280
+  BackgroundColor #F8FAFC
+}
+skinparam ArrowColor #1F2933
+skinparam ArrowThickness 1.3
+
+title Enterprise Context Architecture ADM Agent Map - EA-Agentive-Platform v3
+left to right direction
+
+rectangle "ECA Control Plane\nContext Requirements Registry | Context Profile | Policy and Provenance Gate | Context Evidence Pack\n\nAgents receive governed context, not raw enterprise data." as ECA #E7F5EA
+
+package "TOGAF ADM Phase Loop with Agent-FTE Accountability" as ADM {
+  rectangle "A. Initiation & Framework\nAgent10 Business Architect\nAgent4 HITL Governor\n\nIntent, RACI, risk appetite,\ncontext rules" as A #FFF3BF
+  rectangle "B. Baseline Description\nAgent1 Ingestion\nAgent2 Topographer\n\nApproved Jira, Confluence,\nCMDB, policy, topology" as B #FFF3BF
+  rectangle "C. Target Architecture\nAgent10 Business Architect\nAgent6 OPF Architect\n\nCapabilities, APIs,\nbounded contexts, controls" as C #FFF3BF
+  rectangle "D. Opportunities & Solutions\nAgent6 OPF Architect\nAgent7 DevSecOps\nAgent8 Data\nAgent9 SRE\n\nOptions, data lifecycle,\nSLOs, control posture" as D #FFF3BF
+  rectangle "E. Migration Planning\nAgent4 Governor\nAgent7 DevSecOps\nAgent9 SRE\n\nRelease sequence, CAB gates,\nbudget, rollback" as E #FFF3BF
+  rectangle "F. Implementation Governance\nAgent7 DevSecOps\nAgent3 Compliance Gate\nAgent4 Governor\n\nCI/CD evidence,\nhard stops, approvals" as F #FFF3BF
+  rectangle "G. Architecture Maintenance\nAgent5 Quality Auditor\nAgent9 SRE Reviewer\n\nDORA, SLOs, incidents,\nruntime drift" as G #FFF3BF
+  rectangle "H. Architecture Change\nAgent4 Governor\nAgent5 Quality Auditor\nJiraAgentUpdateTool\n\nExceptions, commitments,\napprovals, backlog follow-up" as H #FFF3BF
+}
+
+rectangle "Context Dimensions Mapped to Agents\n\nBusiness - Agent10\nInformation - Agent8\nTechnology - Agent6 / Agent7 / Agent9\nGovernance - Agent3 / Agent4\nIntegration - Agent6 / Agent10\nOperational - Agent9 / Agent5\nPeople and Org - Agent4 / Agent10" as CTX #F8FAFC
+
+rectangle "Why ECA in this project\n\nShared meaning across ADM phases\nConsistent context for every Agent-FTE\nPolicy, provenance, and HITL by design\nLower AI sprawl and lower rework risk" as WHY #F8FAFC
+
+ECA -down-> A : governs phase entry
+A --> B : baseline
+B --> C : target
+C --> D : options
+D --> E : roadmap
+E --> F : delivery gates
+F --> G : operate
+G --> H : change
+H ..> A : reframe
+
+CTX -up-> ECA : source authority, freshness,\nclassification, trust score
+ECA -down-> WHY : context in, governed work,\nevidence out
+
+note bottom of ADM
+Every phase has named Agent-FTE accountability.
+Human owners keep decision authority for risk, funding, exceptions, and acceptance.
+end note
+@enduml

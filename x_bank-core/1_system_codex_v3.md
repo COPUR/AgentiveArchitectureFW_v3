@@ -93,6 +93,10 @@ All system behaviors, boundaries, and fallbacks are documented in our verified P
 
 ![C4 Container Diagram](c4_container_v3.svg)
 
+- **ECA ADM Agent Map**: [eca_adm_agent_context_map_v3.puml](eca_adm_agent_context_map_v3.puml)
+
+![ECA ADM Agent Map](eca_adm_agent_context_map_v3.svg)
+
 - **C4 Component (Agent 3)**: [c4_component_v3.puml](c4_component_v3.puml)
 
 ![C4 Component Diagram](c4_component_v3.svg)

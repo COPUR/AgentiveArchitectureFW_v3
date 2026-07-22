@@ -78,6 +78,14 @@ The System Context diagram describes how the Managed Agent Harness interacts wit
 
 ECA is a separate context layer that sits between enterprise sources and the managed harness. It owns the Context Requirements Registry, Context Profile assembly, policy/provenance gate, and Context Evidence Pack. The `AgentHarness` consumes the approved Context Profile as bounded task input, while `ObservabilityLifecycleHooks`, Agent4 approvals, Agent5 quality checks, and Agent7/8/9 outputs enrich the evidence pack after execution.
 
+### 2.3 ECA ADM Agent Map
+- Source PUML File: eca_adm_agent_context_map_v3.puml
+- Rendered Diagram: eca_adm_agent_context_map_v3.svg
+
+![ECA ADM Agent Map](eca_adm_agent_context_map_v3.svg)
+
+The ADM agent map shows how ECA influences every architecture phase. Agent10 and Agent4 establish intent, RACI, and risk appetite; Agent1 and Agent2 establish baseline context; Agent6-Agent9 produce target, option, delivery, data, DevSecOps, and SRE evidence; Agent3, Agent4, and Agent5 enforce compliance, governance, quality, and change control.
+
 
 ## 3. Container Architecture (C4 Level 2)
 The Container diagram decomposes the Managed Agent Harness into its core container modules, event buses, databases, localized LLM compute engines, and the ECA pre-flight boundary that feeds governed context into the harness.
