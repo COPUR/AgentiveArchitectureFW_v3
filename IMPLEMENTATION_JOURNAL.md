@@ -274,6 +274,22 @@ Validation:
 - Created and inspected `outputs/diagram_render_review/montage.png`.
 - Confirmed stale language scan is clean except for literal legacy Java class names such as `CognitiveWorkflowImpl`.
 
+### Change Set: Live GitHub Project and Governed Backlog
+
+Status: Done
+
+- Created the private `EA-Agentive-Platform v3 Delivery` GitHub Project under `COPUR` without reusing an unrelated existing board.
+- Created 11 live issues in `COPUR/AgentiveArchitectureFW_v3`, including a parent governance epic with links to all implementation issues.
+- Added project fields for delivery stage, priority, workstream, release gate, risk class, and Agent-FTE line.
+- Applied 66 field assignments: the parent epic is in progress, the three G1 control issues are ready, and G2-G4 work remains sequenced in backlog.
+- Updated `GITHUB_PROJECT_BACKLOG_REVIEW_v3.md` with the live board, issue links, and corrected EA-specific sequencing language.
+
+Validation:
+
+- Verified Project 3 is open, private, and contains 11 items.
+- Verified all 11 repository issues are open and linked to the project.
+- Verified all 66 custom project-field updates completed without failure.
+
 ## Active TODOs
 
 Priority 0:

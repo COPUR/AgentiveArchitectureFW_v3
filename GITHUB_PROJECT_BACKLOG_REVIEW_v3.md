@@ -6,6 +6,27 @@ Date: 2026-08-03
 
 This backlog review turns the current EA-Agentive-Platform v3 architecture, implementation journal, risk register, and hardening documents into a GitHub Project execution plan. The intent is to manage the platform as a governed delivery program, not as scattered TODOs.
 
+## Live GitHub Project
+
+- Project: [EA-Agentive-Platform v3 Delivery](https://github.com/users/COPUR/projects/3)
+- Repository: [COPUR/AgentiveArchitectureFW_v3](https://github.com/COPUR/AgentiveArchitectureFW_v3)
+- Parent epic: [#11 Governed v3 pilot backlog](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/11)
+- Synchronized: 2026-08-03
+
+| Sequence | Live issue | Initial stage |
+| --- | --- | --- |
+| 1 | [#11 Parent governance epic](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/11) | In Progress |
+| 2 | [#1 ECA runtime gates](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/1) | Ready |
+| 3 | [#10 AI economy ledger](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/10) | Ready |
+| 4 | [#8 Security and memory hardening](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/8) | Ready |
+| 5 | [#6 Managed runtime consolidation](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/6) | Backlog |
+| 6 | [#4 Platform deployability](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/4) | Backlog |
+| 7 | [#7 Documentation and diagram CI](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/7) | Backlog |
+| 8 | [#2 Governed data baseline](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/2) | Backlog |
+| 9 | [#9 Enterprise integration adapters](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/9) | Backlog |
+| 10 | [#3 CI quality maturity](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/3) | Backlog |
+| 11 | [#5 Governance evidence and dashboards](https://github.com/COPUR/AgentiveArchitectureFW_v3/issues/5) | Backlog |
+
 ## Reviewed Sources
 
 - `ARCHITECTURE_REVIEW_AND_REFACTOR_PLAN.md`
@@ -20,17 +41,17 @@ This backlog review turns the current EA-Agentive-Platform v3 architecture, impl
 - `x_bank-core/13_ai_economics_and_agent_economy_v3.md`
 - `x_bank-core/14_twelve_factor_clean_code_jvm_resilience_v3.md`
 
-## Recommended GitHub Project Shape
+## Implemented GitHub Project Shape
 
-Use one GitHub Project board for the v3 pilot backlog.
+Project 3 is the governed delivery board for the v3 pilot backlog.
 
-Recommended fields:
+Implemented fields:
 
 | Field | Values |
 | --- | --- |
-| Status | Backlog, Ready, In Progress, In Review, Blocked, Done |
+| Delivery Stage | Backlog, Ready, In Progress, In Review, Blocked, Done |
 | Priority | P0, P1, P2, P3 |
-| Workstream | ECA, Agent Economy, Security, Runtime, Platform, Data, Quality, Governance, Documentation |
+| Workstream | ECA, Agent Economy, Security, Runtime, Platform, Data, Quality, Governance, Documentation, Integrations |
 | Release Gate | G1 Governed Core, G2 Bounded Pilot, G3 Controlled Scale, G4 Industrial Adoption |
 | Risk Class | Regulatory, Security, Cost, Resilience, Delivery, Documentation |
 | Agent-FTE Line | Agent1-Agent5 Core, Agent6 Architecture, Agent7 DevSecOps, Agent8 Data, Agent9 SRE, Agent10 Business |
@@ -40,11 +61,13 @@ Recommended fields:
 | Sequence | Project Gate | Outcome |
 | --- | --- | --- |
 | 1 | G1 Governed Core | Context, policy, memory, cost, trace, and evidence controls are executable and testable. |
-| 2 | G2 Bounded Pilot | A small OPF architecture workflow runs through ECA, Agent-FTE execution, HITL, and evidence pack output. |
+| 2 | G2 Bounded Pilot | A bounded enterprise architecture workflow runs through ECA, Agent-FTE execution, HITL, and evidence pack output. |
 | 3 | G3 Controlled Scale | Model routing, metrics, budget policy, adapter ports, and quality gates scale across multiple Jira work items. |
 | 4 | G4 Industrial Adoption | CEC dashboards, chargeback/showback, release governance, audit packs, and skill promotion operate repeatably. |
 
-## Backlog Items To Add As GitHub Issues
+## Live GitHub Issues
+
+The reviewed backlog below is implemented as issues #1 through #11 and classified on Project 3.
 
 ### 1. `[P0][Epic] Governed v3 pilot backlog for EA-Agentive-Platform`
 
