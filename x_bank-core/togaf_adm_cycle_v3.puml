@@ -1,0 +1,57 @@
+@startuml togaf_adm_cycle_v3
+title TOGAF 10 ADM Cycle Mapped to AgentiveArchitectureFW_v3 (Agile SDLC & Managed Harness)
+
+skinparam shadowing false
+skinparam backgroundColor #f8fafc
+skinparam package {
+    BackgroundColor #ffffff
+    BorderColor #334155
+    FontColor #0f172a
+}
+skinparam rectangle {
+    BackgroundColor #eff6ff
+    BorderColor #2563eb
+    FontColor #1e3a8a
+    RoundCorner 12
+}
+skinparam note {
+    BackgroundColor #fefce8
+    BorderColor #ca8a04
+}
+
+rectangle "Preliminary Phase\nPrinciple: Agent = Model + Managed Harness + Dynamic Tools\nArtifacts: pom.xml (JDK 26 JVM / Java 21 target), .gitignore, ADR-001..006" as Prelim #f1f5f9
+
+package "Continuous TOGAF 10 ADM Architecture Cycle" {
+    rectangle "Phase A: Architecture Vision\nSprint Planning / Discover\nAgent 1 + PRD + C4 Context\nSWOT & 3-Year TCO" as PhaseA #dbeafe
+    rectangle "Phase B: Business Architecture\nSprint Planning / Plan\nIngestionService + BIAN Mapping\nJira / Confluence Connectors" as PhaseB #dcfce7
+    rectangle "Phase C: Information Systems\n(Data + Application Architectures)\nAgentHarness + OpenFinanceWorkflowImpl\nPiiMaskerFilter + MemoryTrustScorer\npgvector + Flyway [EAF-US-013]" as PhaseC #e0f2fe
+    rectangle "Phase D: Technology Architecture\nCompose + OpenShift HA Manifests\nTemporal + KafkaConfig + RestLlmProvider\nSecurityConfig + CdeVerifier [EAF-US-018]" as PhaseD #ede9fe
+
+    rectangle "Architecture Requirements Management\n(Center Hub)\nJira + Confluence + Jama Traceability\nRequirementOrchestratorActivities -> TaskDTO\nBACKLOG.md & TODO.md" as ReqMgmt #ffedd5
+
+    rectangle "Phase E: Opportunities & Solutions\nStrangler Fig Cards/Accounts Decoupling\nManaged Harness Quarantine (ADR-005)" as PhaseE #fef9c3
+    rectangle "Phase F: Migration Planning\nPrioritized P0-P3 Roadmap\nWave Sequencing & Profile Parity" as PhaseF #fef3c7
+    rectangle "Phase G: Implementation Governance\nDaily Standup / CI Gates\nComplianceService + LegacyAgentQuarantineTest\nRequiredRuntimeConfigValidator + CAB HITL" as PhaseG #fce7f3
+    rectangle "Phase H: Architecture Change Mgmt\nSprint Retro / Continuous Monitoring\nTokenTracker + DebtCalculator [EAF-US-023]\nEnterprise Tech Radar & CMDB Drift" as PhaseH #f3e8ff
+}
+
+Prelim --> PhaseA : Establish principles & guardrails
+PhaseA --> PhaseB : Vision & BIAN scope
+PhaseB --> PhaseC : Business capabilities & Scrum intents
+PhaseC --> PhaseD : Data & App blueprints
+PhaseD --> PhaseE : Target platform building blocks
+PhaseE --> PhaseF : Increment & migration backlog
+PhaseF --> PhaseG : Release gates & compliance contracts
+PhaseG --> PhaseH : Deployed baseline & telemetry
+PhaseH --> PhaseA : Next ADM iteration & Tech Radar feedback
+
+ReqMgmt <--> PhaseA
+ReqMgmt <--> PhaseB
+ReqMgmt <--> PhaseC
+ReqMgmt <--> PhaseD
+ReqMgmt <--> PhaseE
+ReqMgmt <--> PhaseF
+ReqMgmt <--> PhaseG
+ReqMgmt <--> PhaseH
+
+@enduml

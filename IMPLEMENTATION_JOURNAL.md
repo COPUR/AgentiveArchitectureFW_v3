@@ -90,3 +90,23 @@ Priority 3:
 - Generate TRA artifacts from compliance outcomes.
 - Implement DORA aggregation and Tech Radar/debt backlog generation.
 - Add CAB identity audit trail.
+
+## 2026-11-18
+
+### Change Set: TOGAF 10 ADM Cycle Review, Java 26 Alignment & Docs/PUML Sync
+
+Status: Done
+
+- Aligned `pom.xml` for **Java 26 JVM runtime** (Java 21 LTS bytecode target under Spring Boot 3.2.3 ASM limits) with ByteBuddy `1.17.5` and JaCoCo `0.8.15`, verified with `mvn clean test` and `mvn -DskipTests package`.
+- Appended comprehensive compile/runtime artifact guardrails to `.gitignore`.
+- Created [`docs/togaf_adm_cycle_review_v3.md`](docs/togaf_adm_cycle_review_v3.md), [`BACKLOG.md`](BACKLOG.md), and [`TODO.md`](TODO.md) organized across TOGAF ADM Phases Preliminary through H.
+- Reconciled stale `app/...` and nonexistent file paths across `README.md`, `business_architecture_v3.md`, `data_architecture_v3.md`, `application_architecture_v3.md`, `technology_architecture_v3.md`, and `strategy_and_governance_v3.md`.
+- Completed `ADR-004` and added `ADR-005` / `ADR-006` in `x_bank-core/2_strategic_decisions_v3.md`; repaired table formatting in `x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md`.
+- Updated `x_bank-core/c4_container_v3.puml`, `x_bank-core/c4_component_v3.puml`, and `x_bank-core/deployment_managed_harness_v3.puml`; created `x_bank-core/togaf_adm_cycle_v3.puml` and regenerated all SVG/PNG diagrams.
+
+Validation:
+
+- `mvn test -q`
+- `bash scripts/validate-diagrams.sh`
+- Markdown local link check across all `.md` files
+- `check-no-build-artifacts.sh`

@@ -9,6 +9,8 @@ Under TOGAF 10 agile practices, enterprise architecture is transformed from stat
 8.2 Agile Scrum & TOGAF Collaboration (Meetings in ADM & SDLC)
 The framework integrates Agile Scrum ceremonies directly with the phases of the TOGAF Architecture Development Method (ADM):
 
+![TOGAF 10 ADM Cycle](togaf_adm_cycle_v3.svg)
+
                      ┌──────────────────────────────────────────────┐
 
                      │    Sprint Planning [Phase A/B/C/D]           │
@@ -96,35 +98,13 @@ The Debt Management Engine programmatically audits the repository, calculating a
 8.4.3 Strategic Decision Helper (Build vs. Buy alternative matrix)
 For newly proposed services, the agent utilizes a weighted trade-off analysis matrix:
 
-Evaluation Factor
-Weight
-Build Custom (e.g., custom Proxy)
-Buy Commercial (e.g., Datadog LLM)
-Recommendation
-Sovereignty Compliance
-30%
-3 (100% Private VPC)
-1 (Public SaaS endpoint)
-Build Custom is selected
-API Customization
-20%
-3 (High, spring-based)
-2 (Limited partner API)
-Due to strict CBUAE data
-Operational SLA
-25%
-2 (In-house SRE load)
-3 (Cloud provider backed)
-residency mandates, cloud
-Total Cost (3yr TCO)
-25%
-3 (Low licensing fee)
-1 (High SaaS seat pricing)
-hosting must remain local.
-Weighted Score
-100%
-2.75
-1.70
+| Evaluation Factor | Weight | Build Custom (e.g., custom Proxy) | Buy Commercial (e.g., Datadog LLM) | Recommendation |
+| :--- | :---: | :--- | :--- | :--- |
+| **Sovereignty Compliance** | 30% | 3 (100% Private VPC) | 1 (Public SaaS endpoint) | **Build Custom selected** — strict CBUAE data residency mandates local VPC hosting. |
+| **API Customization** | 20% | 3 (High, Spring-based) | 2 (Limited partner API) | Build Custom fits FAPI2 / DPoP & agent harness customization. |
+| **Operational SLA** | 25% | 2 (In-house SRE load) | 3 (Cloud provider backed) | Requires dedicated HA StatefulSets & SLO instrumentation. |
+| **Total Cost (3yr TCO)** | 25% | 3 (Low licensing fee) | 1 (High SaaS seat/token pricing) | Upfront RI CapEx avoids unbounded SaaS token scaling. |
+| **Weighted Score** | **100%** | **2.75** | **1.70** | **Proceed with Build Custom inside Sovereign VPC** |
 
 
 

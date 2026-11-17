@@ -74,41 +74,52 @@ This repository defines the following enterprise infrastructure:
 ---
 
 ## 📂 Code Directory Tree
-This repository models the standard Maven/Spring Boot project layout of our autonomous framework.
+The active repository follows a standard Maven/Spring Boot layout under `src/main/java/com/xbank/harness/` with containerized dependencies in `compose.yaml` and OpenShift/Kubernetes manifests under `infrastructure/k8s/`:
 
 ```text
-x_bank-agent-native-architecture-framework-v3/
+AgentiveArchitectureFW_v3/
 ├── src/main/java/com/xbank/harness/
-│   ├── ingestion/                          # Ingestion Domain Context (Agent 1)
-│   ├── topology/                           # Topology Domain Context (Agent 2)
-│   ├── compliance/                         # Compliance Domain Context (Agent 3)
-│   ├── governance/                         # Governance Domain Context (Agent 4)
-│   ├── quality/                            # Quality Domain Context (Agent 5)
-│   ├── orchestration/                      # Stateful Temporal Workflow Orchestration
-├── infrastructure/k8s/                     # Active-Active OpenShift manifests
+│   ├── Application.java                        # Spring Boot entry point
+│   ├── agents/                                 # Tool connectors & quarantined legacy reference agents
+│   │   └── tools/                              # AlfabetClient, ConfluenceConnector, JiraConnector, VectorSearchService
+│   ├── compliance/                             # ComplianceUseCase, ComplianceService, RegulatoryRuleEntity/Repository, VectorRuleAdapter
+│   ├── config/                                 # CacheConfig, RequiredRuntimeConfigValidator, SecurityConfig (shell)
+│   ├── core/                                   # AgentHarness, RestLlmProvider, ObservabilityLifecycleHooks, PersistentMemoryManager, MemoryTrustScorer
+│   ├── evaluation/                             # TriangleValidator, QualityGates (scaffold)
+│   ├── governance/                             # GovernanceUseCase, GovernanceService
+│   ├── ingestion/                              # IngestionUseCase, IngestionService, Requirement
+│   ├── observability/                          # TokenTracker, TraceLogger, DebtCalculator (scaffold)
+│   ├── orchestration/                          # IntentListener, OpenFinanceWorkflowImpl, TemporalConfig, KafkaConfig
+│   ├── prompts/                                # Registry, Templates
+│   ├── quality/                                # QualityUseCase, QualityService
+│   ├── security/                               # PiiMaskerFilter, LogSanitizer, CdeVerifier (shell), PomRemediator
+│   ├── services/                               # Deprecated legacy workflow/service reference classes (quarantined)
+│   └── topology/                               # TopologyUseCase, TopologyService
+├── infrastructure/k8s/                         # Active-Active OpenShift / Kubernetes manifests (xbank-agentive)
 │   ├── 00-namespace.yaml
-│   ├── 01-deployment.yaml                  # Includes PodAntiAffinity
+│   ├── 01-deployment.yaml                      # PodAntiAffinity + postgres-credentials Secret ref
 │   ├── 02-service.yaml
 │   ├── 03-route.yaml
-│   ├── 04-redis-ha.yaml                    # StatefulSet for Distributed Cache
-│   └── 05-postgres-ha.yaml                 # StatefulSet for Distributed Data
-├── data/                                   # Database Migrations
-│   ├── migrations/                         # Flyway schemas
-│   └── seed_regulations.sql                # Vector rules database seed values
-├── scripts/                                # Maintenance & Pipeline Hooks
-│   ├── SeedPgvector.java                   
-│   ├── CmdbCdcListener.java                
-│   └── Healthcheck.java                    
-└── pom.xml                                 # Package dependencies
+│   ├── 04-redis-ha.yaml                        # StatefulSet for Distributed Cache
+│   └── 05-postgres-ha.yaml                     # StatefulSet for PostgreSQL pgvector
+├── x_bank-core/                                # BDAT & TOGAF ADM specs, C4/Sequence/State/ADM PlantUML & renders
+├── docs/togaf_adm_cycle_review_v3.md           # Full TOGAF 10 ADM Cycle Review & Reality Matrix
+├── scripts/validate-diagrams.sh                # PlantUML validation hook
+├── compose.yaml                                # Local Redpanda (Kafka), Redis, PostgreSQL pgvector
+├── BACKLOG.md                                  # TOGAF ADM Phase A-H Product Backlog
+├── TODO.md                                     # Prioritized P0-P3 Engineering Checklist
+└── pom.xml                                     # Maven Java 26 build configuration
 ```
+
+*Note: Flyway database migrations (`src/main/resources/db/migration/`), container `Dockerfile`, and FAPI2 REST account/card controllers remain planned deliverables tracked in [BACKLOG.md](BACKLOG.md) (`EAF-US-013`, `EAF-US-016`, `EAF-US-020`).*
 
 ---
 
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
-- **Java 21 LTS / Maven**
-- **Docker & Docker Compose** (For testing local Kafka and PostgreSQL pgvector)
+- **Java 26 JVM / Maven 3.9+** (Java 21 bytecode target under Spring Boot 3.2.3, with ByteBuddy `1.17.5` and JaCoCo `0.8.15`)
+- **Docker & Docker Compose** (For testing local Kafka-compatible Redpanda, Redis, and PostgreSQL pgvector)
 - **Temporal Server** (Running locally or via Cloud)
 
 ### 2. Local Spin Up
@@ -133,11 +144,16 @@ For OpenShift/Kubernetes deployments, create the `postgres-credentials` Secret o
 ---
 
 ## 📖 Core Architecture & Governance Specifications
-This repository enforces strict, single-source-of-truth documentation. All structural blueprints, C4 models, and state-machine fallbacks are maintained within the `x_bank-core/` directory and natively embed their rendered `.png` diagrams:
+This repository tracks Single-Source-of-Truth blueprints under `x_bank-core/`, [`docs/togaf_adm_cycle_review_v3.md`](docs/togaf_adm_cycle_review_v3.md), [`BACKLOG.md`](BACKLOG.md), and [`TODO.md`](TODO.md):
+
+![TOGAF ADM Cycle](x_bank-core/togaf_adm_cycle_v3.svg)
 
 | Specification | Core Contents |
 | :--- | :--- |
+| **[TOGAF 10 ADM Cycle Review](docs/togaf_adm_cycle_review_v3.md)** | Preliminary + Phases A–H assessment, BDAT traceability, and Implemented vs Planned matrix. |
+| **[Product Backlog](BACKLOG.md)** | TOGAF ADM Phase-aligned Epics (`EAF-EPIC-01`..`08`) and User Stories (`EAF-US-001`..`024`). |
+| **[Prioritized TODOs](TODO.md)** | Actionable P0–P3 engineering and security hardening checklist. |
 | **[System Codex](x_bank-core/1_system_codex_v3.md)** | Agent Persona matrices, AI-Native Pillars, and Deterministic Circuit Breaker boundaries. |
 | **[High Level Design (HLD)](x_bank-core/hld_document_v3.md)** | C4 Context/Container models, Network Flow paths, and Deployment Tier architectures. |
 | **[Low Level Design (LLD)](x_bank-core/lld_document_v3.md)** | Temporal Sequence Workflows, Component Technology matrices, and DB Data Dictionaries. |
-| **[Enterprise Governance](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md)** | Human-in-the-Loop CAB requirements, 3-Year TCO CapEx/OpEx matrices, and Strategic SWOT. |
+| **[Enterprise Governance](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md)** | Human-in-the-Loop CAB requirements, TOGAF ADM Sprint mapping, 3-Year TCO CapEx/OpEx matrices, and Strategic SWOT. |

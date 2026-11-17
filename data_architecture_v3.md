@@ -1,29 +1,24 @@
-# Data Architecture - X_Bank V3 Directory Mapping
+# Data Architecture — AgentiveArchitectureFW_v3
 
-The BDAT Data Architecture governs our database-per-service isolation, vector compliance rules, Temporal events, and zero-trust masking filters. It maps directly to our directory structure as follows:
+The BDAT Data Architecture governs database-per-service isolation, vector compliance rules, Temporal event state, memory trust filtering, and zero-trust PII masking. Actual source paths under `src/main/java/com/xbank/harness/` are separated cleanly from planned/target items per [`docs/togaf_adm_cycle_review_v3.md`](docs/togaf_adm_cycle_review_v3.md).
 
-## 1. Database-Per-Service Isolation (PostgreSQL RDS Multi-AZ)
-*   **Implementation Code**: `data/migrations/`
-*   **Mechanism**: Database schemas are maintained and migrated using migration scripts inside `data/migrations/`. These scripts separate the co-located monolithic database into physically isolated schemas:
-    *   `tbl_accounts`: Created and managed using isolated schemas (matching `app/Entities.java` definitions).
-    *   `tbl_cards` (Isolated CDE): Maintained on a physically separate RDS instance with zero database-level foreign key references to accounts.
+## 1. Database-Per-Service Isolation (PostgreSQL RDS / HA StatefulSet)
+*   **Physical Manifests** *(Implemented Baseline)*: [`infrastructure/k8s/05-postgres-ha.yaml`](infrastructure/k8s/05-postgres-ha.yaml) and [`compose.yaml`](compose.yaml) provision PostgreSQL with `pgvector` support and Secret-bound credentials (`postgres-credentials`).
+*   **Current JPA Entity Mapping** *(Implemented Prototype)*: [`src/main/java/com/xbank/harness/compliance/adapter/out/persistence/RegulatoryRuleEntity.java`](src/main/java/com/xbank/harness/compliance/adapter/out/persistence/RegulatoryRuleEntity.java) models `vector(1536)` columns alongside [`RegulatoryRuleRepository.java`](src/main/java/com/xbank/harness/compliance/adapter/out/persistence/RegulatoryRuleRepository.java).
+*   **Flyway Migrations & Domain Schemas** *(Planned — `EAF-US-013`)*: `src/main/resources/db/migration/` (`tbl_regulatory_rules`, isolated `tbl_accounts`, isolated CDE `tbl_cards` without cross-DB foreign keys, and TRA audit tables) is scheduled in [`BACKLOG.md`](BACKLOG.md) to replace `ddl-auto: update` outside `local`/`test`.
 
 ## 2. Distributed State & Intent-Driven Temporal Workflows (ADR-002)
-*   **Implementation Code**: `app/services/TemporalOrchestrator.java`
-*   **Mechanism**: Since databases are isolated, cross-service transactions are coordinated asynchronously. The `TemporalOrchestrator.java` service consumes and publishes state change event payloads to the `temporal-intent-events` Kafka topic via Apache Kafka (AWS MSK). It enforces strict rollback operations (e.g., reversing balance reservations) upon authorization failures to maintain eventual consistency without distributed locking.
+*   **Implementation Code** *(Implemented)*: [`src/main/java/com/xbank/harness/orchestration/adapter/in/temporal/OpenFinanceWorkflowImpl.java`](src/main/java/com/xbank/harness/orchestration/adapter/in/temporal/OpenFinanceWorkflowImpl.java), [`TemporalConfig.java`](src/main/java/com/xbank/harness/orchestration/config/TemporalConfig.java), [`KafkaConfig.java`](src/main/java/com/xbank/harness/orchestration/config/KafkaConfig.java), and [`IntentListener.java`](src/main/java/com/xbank/harness/orchestration/adapter/in/kafka/IntentListener.java). *(Note: the legacy `TemporalOrchestrator` class under `com/xbank/harness/services/` is quarantined/deprecated.)*
+*   **Mechanism**: Temporal orchestrates durable `OpenFinanceWorkflow` execution over `AgentiveTaskQueue` with isolated per-task session IDs and Kafka event ingestion, avoiding 2PC distributed locking.
 
-## 3. Vector Compliance Rules (pgvector)
-*   **Implementation Code**: `scripts/SeedPgvector.java` & `app/agents/tools/VectorSearchService.java`
-*   **Mechanism**:
-    *   The `SeedPgvector.java` script vectorizes and embeds raw regulatory texts (CBUAE Circular 3/2025, PCI-DSS v4, GDPR) and seeds them into the PostgreSQL RDS instance via `data/seed_regulations.sql`.
-    *   During design evaluations, Agent 3 evaluates payloads via LLM cascades. If inference fails, it gracefully degrades to deterministic cosine-similarity rules (`app/agents/tools/VectorSearchService.java`) against these embedded compliance vectors.
+## 3. Vector Compliance Rules (`pgvector`)
+*   **Implementation Code** *(Implemented Adapter Boundary / Mock Embeddings)*: [`src/main/java/com/xbank/harness/compliance/adapter/out/persistence/VectorRuleAdapter.java`](src/main/java/com/xbank/harness/compliance/adapter/out/persistence/VectorRuleAdapter.java) and [`src/main/java/com/xbank/harness/agents/tools/VectorSearchService.java`](src/main/java/com/xbank/harness/agents/tools/VectorSearchService.java).
+*   **Mechanism & Gap**: `VectorRuleAdapter` defines the persistence adapter boundary; replacing its mock embedding string with a production embedding provider and native `pgvector` similarity queries + regulatory fixture seeds is tracked in `EAF-US-012` / `EAF-US-013`.
 
-## 4. Semantic Vector Cache (Redis/Qdrant)
-*   **Implementation Code**: `app/components/SemanticCacheManager.java`
-*   **Mechanism**: Operates ahead of the LLM inference layer at the Kong Agent Gateway. It stores previously validated prompts and their embeddings. If a structurally similar architectural intent is detected, it returns the cached response, completely bypassing the heavy LLM computation and avoiding Time-to-First-Token (TTFT) latency. Persistent Memory Banks employ strict write-filters to prevent Stored XSS.
+## 4. Caching & Persistent Memory Trust Boundary
+*   **Implementation Code** *(Implemented Guardrails)*: [`src/main/java/com/xbank/harness/core/memory/PersistentMemoryManager.java`](src/main/java/com/xbank/harness/core/memory/PersistentMemoryManager.java), [`MemoryTrustScorer.java`](src/main/java/com/xbank/harness/core/memory/MemoryTrustScorer.java), and [`src/main/java/com/xbank/harness/config/CacheConfig.java`](src/main/java/com/xbank/harness/config/CacheConfig.java) backed by HA Redis ([`infrastructure/k8s/04-redis-ha.yaml`](infrastructure/k8s/04-redis-ha.yaml)).
+*   **Mechanism**: Before saving cross-session agent memory, `PersistentMemoryManager` sanitizes session IDs (SHA-256 suffix + path normalization against traversal), evaluates prompt-injection/secret/private-key patterns via `MemoryTrustScorer` (`[MEMORY_WRITE_BLOCKED]` on low trust), and masks PII/CHD. Encryption at rest for persisted session memory and a Redis/pgvector Semantic Cache Gate are tracked in `EAF-US-010` and `EAF-US-022`.
 
 ## 5. Zero-Trust Data Masking & Sanitization (ADR-004)
-*   **Implementation Code**: `app/security/PiiMaskerFilter.java` & `app/security/LogSanitizer.java`
-*   **Mechanism**:
-    *   `PiiMaskerFilter.java` acts as an input filter, sanitizing and masking IBANs or customer IDs before processing.
-    *   `LogSanitizer.java` operates as a runtime interceptor programmatically scanning standard out stream buffers to replace plaintext PII or card tokens with encrypted masking tags before writing to the diagnostic logging files.
+*   **Implementation Code** *(Implemented)*: [`src/main/java/com/xbank/harness/security/PiiMaskerFilter.java`](src/main/java/com/xbank/harness/security/PiiMaskerFilter.java) and [`src/main/java/com/xbank/harness/security/LogSanitizer.java`](src/main/java/com/xbank/harness/security/LogSanitizer.java).
+*   **Mechanism**: Masks emails, UAE mobile numbers, UAE IBANs, and PAN-like card numbers before memory writes and sanitized logging. Extending masking coverage to customer IDs and log appender interception is tracked in `EAF-US-011`.

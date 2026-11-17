@@ -3,37 +3,52 @@
 
 LAYOUT_WITH_LEGEND()
 
-title Deployment Diagram for Managed Agent Harness (Kubernetes)
+title Deployment Diagram for Managed Agent Harness (OpenShift / Kubernetes)
 
-Deployment_Node(k8s, "EKS Cluster", "Kubernetes") {
-    Deployment_Node(app_ns, "Namespace: agent-harness") {
-        Deployment_Node(pod, "Agent Harness Pod", "Spring Boot / Java 21") {
-            Container(app, "Managed Harness App", "Java", "Orchestrates tasks via OpenFinanceWorkflowImpl and AgentHarness")
+Deployment_Node(k8s, "OpenShift / EKS Cluster", "Kubernetes") {
+    Deployment_Node(app_ns, "Namespace: xbank-agentive (00-namespace.yaml)") {
+        Deployment_Node(pod, "Harness Pods (01-deployment.yaml, replicas=3)", "Spring Boot 3.2 / JDK 26 JVM (Java 21 bytecode)") {
+            Container(app, "Managed Harness App", "xbank/harness", "Runs OpenFinanceWorkflowImpl, AgentHarness, and RequiredRuntimeConfigValidator with podAntiAffinity")
         }
-        
-        Deployment_Node(pvc, "Persistent Volume Claim") {
-            Container(memory, "Agent Memory Directory", "File System", "Stores cross-session context data via PersistentMemoryManager")
+
+        Deployment_Node(cache_sts, "Redis HA StatefulSet (04-redis-ha.yaml, replicas=3)", "redis:7.0-alpine") {
+            Container(redis, "Distributed Cache", "Redis Cluster", "Semantic cache & transient state [Headless Service planned: EAF-US-019]")
+        }
+
+        Deployment_Node(pg_sts, "PostgreSQL pgvector HA StatefulSet (05-postgres-ha.yaml, replicas=3)", "pgvector") {
+            ContainerDb(pgvector, "memory_banks DB", "PostgreSQL + pgvector", "Regulatory rules & vector state [Secret: postgres-credentials]")
+        }
+
+        Deployment_Node(pvc, "Persistent Volume Claim", "Local / PVC Mount") {
+            Container(memory, "Agent Memory Directory", "Filesystem", "Trust-scored & PII-masked session files [Encryption planned: EAF-US-010]")
         }
     }
-    
-    Deployment_Node(temporal_ns, "Namespace: temporal") {
-         Container(temporal, "Temporal Server", "Go", "Maintains workflow state and async task queues")
+
+    Deployment_Node(temporal_ns, "Namespace: temporal", "External Cluster Dependency") {
+        Container(temporal, "Temporal Server", "Go", "Maintains workflow state and AgentiveTaskQueue")
+    }
+
+    Deployment_Node(kafka_ns, "Namespace: kafka / AWS MSK", "External Cluster Dependency") {
+        Container(kafka, "Kafka Event Backbone", "Kafka / Redpanda", "Delivers orchestration intents via IntentListener")
     }
 }
 
-Deployment_Node(llm_node, "LLM Compute Cluster", "vLLM / Inference") {
-    Container(llm_api, "OpenAI-Compatible API", "REST", "Stateless Model inference endpoint")
+Deployment_Node(llm_node, "LLM Compute Cluster", "vLLM / Sovereign VPC") {
+    Container(llm_api, "OpenAI-Compatible API", "HTTPS / REST", "Stateless Model inference endpoint invoked by RestLlmProvider")
 }
 
 Deployment_Node(enterprise, "Enterprise Systems", "Internal Network") {
-    Container(cmdb, "Alfabet CMDB", "GraphQL", "Enterprise Architecture Repository")
-    Container(jira, "Jira", "REST", "Issue Tracking and CAB Approvals")
+    Container(cmdb, "Alfabet CMDB", "GraphQL / REST", "Enterprise Architecture Repository")
+    Container(jira, "Jira & Confluence", "REST", "PRD Ingestion, Issue Tracking, and CAB HITL Approvals")
 }
 
-Rel(app, memory, "Reads/Writes context (sessionId.txt)", "Filesystem Mount")
-Rel(app, temporal, "Registers Workflows/Activities", "gRPC")
+Rel(app, memory, "Reads/Writes masked context", "Filesystem Mount")
+Rel(app, redis, "Reads/Writes distributed cache", "TCP 6379")
+Rel(app, pgvector, "Queries RegulatoryRuleEntity vectors", "JDBC 5432")
+Rel(app, temporal, "Registers OpenFinanceWorkflow & Activities", "gRPC")
+Rel(kafka, app, "Consumes intent events", "Kafka TLS")
 Rel(app, llm_api, "Invokes via RestLlmProvider", "HTTPS")
-Rel(app, cmdb, "Queries topology (Topology Tools)", "HTTPS")
-Rel(app, jira, "Creates tickets (Governance Tools)", "HTTPS")
+Rel(app, cmdb, "Queries topology (AlfabetClient)", "HTTPS")
+Rel(app, jira, "Syncs PRDs/Tickets (Connectors)", "HTTPS")
 
 @enduml

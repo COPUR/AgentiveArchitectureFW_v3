@@ -1,34 +1,23 @@
-# Technology Architecture - X_Bank V3 Directory Mapping
+# Technology Architecture — AgentiveArchitectureFW_v3
 
-The BDAT Technology Architecture establishes the physical infrastructure boundaries, the MSK Kafka event backbone, containerization parameters, and localized GPU AI pipelines. It maps directly to our directory structure:
+The BDAT Technology Architecture defines the Java 26 / Spring Boot runtime, local container composition, Kubernetes/OpenShift manifests, Temporal + Kafka orchestration, and zero-trust security boundaries.
 
-## 1. Containerization, Kong Gateway & EKS Deployment
-*   **Implementation Code**: `app/Dockerfile` & `docker-compose.yml`
-*   **Mechanism**:
-    *   **Kong API Gateway**: Acts as the primary entry point and ingress security layer.
-    *   `app/Dockerfile` containerizes our core Cognitive Orchestration Harness API, allowing it to run as a microservice pod on AWS EKS.
-    *   `docker-compose.yml` provides a local development manifest, spin-up configuration, and environment networking to orchestrate all 5 agent containers and our local pgvector PostgreSQL database during technical sandbox PoT evaluations.
+## 1. Runtime Build, Local Composition & Kubernetes Deployment
+*   **Java & Build Toolchain** *(Implemented)*: [`pom.xml`](pom.xml) executes on the **Java 26 JVM runtime** with a **Java 21 LTS bytecode target** (`spring-boot-starter-parent` `3.2.3`, ByteBuddy `1.17.5`, JaCoCo `0.8.15`, Maven Enforcer `[21,)`). Spring Framework `6.1.4` ASM caps classfile scanning at Java 22, so upgrading Spring Boot to `4.1.x` for native `--release 26` classfiles is tracked in [`BACKLOG.md`](BACKLOG.md) (`EAF-US-025`).
+*   **Local Sandbox** *(Implemented)*: [`compose.yaml`](compose.yaml) launches PostgreSQL (`pgvector`), Redis, and Kafka-compatible Redpanda for local development with `-Dspring-boot.run.profiles=local`. *(No root `app/Dockerfile` or `docker-compose.yml` exists; container packaging is tracked in `EAF-US-020`.)*
+*   **OpenShift / Kubernetes Manifests** *(Initial Baseline — Hardening Tracked in `EAF-US-019`)*: [`infrastructure/k8s/`](infrastructure/k8s/00-namespace.yaml) defines Namespace `xbank-agentive` (`00-namespace.yaml`), Harness Deployment with `podAntiAffinity` and `postgres-credentials` Secret references (`01-deployment.yaml`), ClusterIP Service (`02-service.yaml`), TLS Route (`03-route.yaml`), Redis StatefulSet (`04-redis-ha.yaml`), and PostgreSQL `pgvector` StatefulSet (`05-postgres-ha.yaml`). Missing headless Services (`redis-headless`, `postgres-headless`), pinned image digests, health probes, and NetworkPolicies are open under `EAF-US-019`.
 
-## 2. Apache Kafka (AWS MSK) Messaging Backbone
-*   **Implementation Code**: `app/SecurityConfig.java` & `app/services/`
-*   **Mechanism**:
-    *   `app/SecurityConfig.java` defines the bootstrap servers and credential mappings for our AWS MSK Kafka cluster.
-    *   Our core services publish and consume messages over distinct event-driven topics:
-        *   `arch-ingestion-topic`: Maintained by Agent 1 to broadcast ingested context.
-        *   `lld-generation-topic`: Maintained by Agent 2 to broadcast LLD designs.
-        *   `compliance-alerts`: Maintained by Agent 3 to broadcast audit decisions.
-        *   `temporal-intent-events`: Managed by Temporal orchestrator for distributed transaction state.
-        *   `arch-governance-audit`: Used for writing error traces when the cognitive orchestrator halts the GitOps pipeline.
+## 2. Apache Kafka & Temporal Messaging Backbone
+*   **Implementation Code** *(Implemented Configuration & Listener)*:
+    *   [`src/main/java/com/xbank/harness/orchestration/config/KafkaConfig.java`](src/main/java/com/xbank/harness/orchestration/config/KafkaConfig.java) externalizes Kafka bootstrap configuration via Spring properties.
+    *   [`src/main/java/com/xbank/harness/orchestration/config/TemporalConfig.java`](src/main/java/com/xbank/harness/orchestration/config/TemporalConfig.java) registers `OpenFinanceWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` on `AgentiveTaskQueue`.
+    *   [`src/main/java/com/xbank/harness/orchestration/adapter/in/kafka/IntentListener.java`](src/main/java/com/xbank/harness/orchestration/adapter/in/kafka/IntentListener.java) consumes inbound intents and starts `OpenFinanceWorkflow`.
+*   **Target-State Event Topics** *(Target Architecture)*: `arch-ingestion-topic`, `lld-generation-topic`, `compliance-alerts`, `temporal-intent-events`, and `arch-governance-audit`.
 
-## 3. Localized Stateless Compute Cascades (Mixture of Experts)
-*   **Implementation Code**: `vLLM container ports`
-*   **Mechanism**: 
-    *   **Model**: Llama-3-70B-Instruct running via Hugging Face pipelines (ADR-001).
-    *   **Deployment**: Running on private GPU nodes on AWS EKS. Inbound prompts and payloads are routed to the localized model via vLLM container ports.
-    *   **Sovereignty Boundary**: Meets strict CBUAE data residency guidelines. The local compute engine runs in isolation within our sovereign VPC boundary, completely blocked from the outbound public internet.
-    *   **Semantic Vector Caching**: Deployed alongside the vLLM engine, a Redis/Qdrant memory store serves as a high-speed semantic cache to mitigate TTFT bottlenecks.
+## 3. Localized Stateless Compute Cascades (Data Sovereignty Target)
+*   **Implementation Code**: [`src/main/java/com/xbank/harness/core/harness/RestLlmProvider.java`](src/main/java/com/xbank/harness/core/harness/RestLlmProvider.java) + [`RequiredRuntimeConfigValidator.java`](src/main/java/com/xbank/harness/config/RequiredRuntimeConfigValidator.java).
+*   **Mechanism**: Enforces fail-closed LLM endpoint/API-key configuration outside `local`/`test` profiles so the Managed Harness can target private VPC vLLM / SLM endpoints (`ADR-001`) without fallback URL leakage.
 
 ## 4. API Security, mTLS & DPoP Token Binding
-*   **Mechanism**:
-    *   All communication channels use Mutual TLS (mTLS) client certificates running over TLS 1.3.
-    *   `app/security/CdeVerifier.java` acts as an active gate, enforcing that all ingress requests to the CDE contain cryptographically bound access tokens with valid DPoP signatures, preventing token hijacking.
+*   **Implemented Guardrails**: `PiiMaskerFilter`, `LogSanitizer`, `MemoryTrustScorer`, and Kubernetes Secret references (`postgres-credentials`) in `01-deployment.yaml` and `05-postgres-ha.yaml`.
+*   **Planned / Shell Components (`EAF-US-018`)**: [`src/main/java/com/xbank/harness/config/SecurityConfig.java`](src/main/java/com/xbank/harness/config/SecurityConfig.java) and [`src/main/java/com/xbank/harness/security/CdeVerifier.java`](src/main/java/com/xbank/harness/security/CdeVerifier.java) exist as shells and are scheduled in [`TODO.md`](TODO.md) for executable OAuth 2.1, DPoP proof, and mTLS `X-Client-Cert-SHA256` validation.

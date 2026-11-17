@@ -569,3 +569,12 @@ Current maturity:
 Recommended next state:
 
 Treat the current repository as a strong architectural prototype. The next milestone should not be more scope. It should be a disciplined hardening pass that makes the build reliable, diagrams reproducible, runtime path singular, and security controls real.
+
+---
+
+## 9. 2026-11-18 TOGAF 10 ADM Cycle Review & Remediation Update
+
+- **Toolchain Aligned:** Maven build (`pom.xml`) runs on **Java 26 JVM** (Java 21 LTS bytecode target under Spring Boot 3.2.3) with ByteBuddy `1.17.5` and JaCoCo `0.8.15`; Spring Boot `4.1.x` migration tracked in `EAF-US-025`.
+- **Root Documentation & Path Reconciliation:** Stale `app/...`, `docker-compose.yml`, and nonexistent `ConfluenceAdapter`/`JiraWebhookAdapter`/`JiraAdapter`/`SeedPgvector`/`CmdbCdcListener` references in `README.md` and `*_v3.md` were aligned to actual `src/main/java/com/xbank/harness/...` classes, `compose.yaml`, and `infrastructure/k8s/`, with explicit Implemented / Planned / Target-State status tags.
+- **ADR & Governance Fixes:** Completed `ADR-004`, added `ADR-005` & `ADR-006` in [`x_bank-core/2_strategic_decisions_v3.md`](x_bank-core/2_strategic_decisions_v3.md), and fixed Markdown table formatting in [`x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md`](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md).
+- **TOGAF ADM Artifacts Created:** Added [`docs/togaf_adm_cycle_review_v3.md`](docs/togaf_adm_cycle_review_v3.md), [`BACKLOG.md`](BACKLOG.md), [`TODO.md`](TODO.md), and [`x_bank-core/togaf_adm_cycle_v3.puml`](x_bank-core/togaf_adm_cycle_v3.puml) (`.svg`/`.png`), plus synchronized C4 Container, Component, and Kubernetes Deployment diagrams.
