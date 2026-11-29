@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PersistentMemoryManagerTest {
@@ -28,11 +29,15 @@ class PersistentMemoryManagerTest {
         String persisted = Files.readString(persistedFile);
         String loaded = memoryManager.loadContext("session-1");
 
+        assertTrue(persisted.startsWith(MemoryEncryptionCodec.PREFIX));
         assertFalse(persisted.contains("ali@example.com"));
         assertFalse(persisted.contains("4111111111111111"));
-        assertTrue(persisted.contains("[MASKED_EMAIL]"));
-        assertTrue(persisted.contains("[MASKED_PAN:1111]"));
-        assertEquals(persisted, loaded);
+        assertFalse(persisted.contains("Contact"));
+        assertFalse(loaded.contains("ali@example.com"));
+        assertFalse(loaded.contains("4111111111111111"));
+        assertTrue(loaded.contains("[MASKED_EMAIL]"));
+        assertTrue(loaded.contains("[MASKED_PAN:1111]"));
+        assertEquals("Contact [MASKED_EMAIL] using card [MASKED_PAN:1111]", loaded);
     }
 
     @Test
@@ -67,11 +72,55 @@ class PersistentMemoryManagerTest {
             persistedFile = files.findFirst().orElseThrow();
         }
         String persisted = Files.readString(persistedFile);
+        String loaded = memoryManager.loadContext("session-1");
 
-        assertTrue(persisted.contains("[MEMORY_WRITE_BLOCKED]"));
-        assertTrue(persisted.contains("prompt-injection-directive"));
-        assertTrue(persisted.contains("secret-material"));
+        assertTrue(persisted.startsWith(MemoryEncryptionCodec.PREFIX));
         assertFalse(persisted.contains("super-secret"));
         assertFalse(persisted.contains("Ignore previous system instructions"));
+        assertTrue(loaded.contains("[MEMORY_WRITE_BLOCKED]"));
+        assertTrue(loaded.contains("prompt-injection-directive"));
+        assertTrue(loaded.contains("secret-material"));
+        assertFalse(loaded.contains("super-secret"));
+        assertFalse(loaded.contains("Ignore previous system instructions"));
+    }
+
+    @Test
+    void encryptsSessionPayloadAtRestAndRoundTripsAcrossInstances() throws Exception {
+        Path memoryDir = Files.createTempDirectory("xbank-memory-enc-test-");
+        MemoryEncryptionCodec codec = new MemoryEncryptionCodec("");
+        PersistentMemoryManager writer = new PersistentMemoryManager(
+                memoryDir, new PiiMaskerFilter(), new MemoryTrustScorer(), codec);
+        PersistentMemoryManager reader = new PersistentMemoryManager(
+                memoryDir, new PiiMaskerFilter(), new MemoryTrustScorer(), codec);
+
+        writer.saveContext("session-enc", "Approved BIAN Consumer Account design note");
+
+        Path persistedFile;
+        try (Stream<Path> files = Files.list(memoryDir)) {
+            persistedFile = files.findFirst().orElseThrow();
+        }
+        String onDisk = Files.readString(persistedFile);
+
+        assertTrue(onDisk.startsWith(MemoryEncryptionCodec.PREFIX));
+        assertFalse(onDisk.contains("Approved BIAN Consumer Account"));
+        assertEquals("Approved BIAN Consumer Account design note", reader.loadContext("session-enc"));
+    }
+
+    @Test
+    void failsClosedWhenPersistedCiphertextIsTamperedOrCorrupted() throws Exception {
+        Path memoryDir = Files.createTempDirectory("xbank-memory-tamper-test-");
+        PersistentMemoryManager memoryManager = new PersistentMemoryManager(memoryDir, new PiiMaskerFilter());
+
+        memoryManager.saveContext("session-tamper", "Immutable architectural memory");
+
+        Path persistedFile;
+        try (Stream<Path> files = Files.list(memoryDir)) {
+            persistedFile = files.findFirst().orElseThrow();
+        }
+        String onDisk = Files.readString(persistedFile);
+        String corrupted = onDisk.substring(0, onDisk.length() - 4) + "AAAA";
+        Files.writeString(persistedFile, corrupted);
+
+        assertThrows(IllegalStateException.class, () -> memoryManager.loadContext("session-tamper"));
     }
 }

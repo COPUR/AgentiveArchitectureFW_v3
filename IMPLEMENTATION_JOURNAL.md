@@ -110,3 +110,27 @@ Validation:
 - `bash scripts/validate-diagrams.sh`
 - Markdown local link check across all `.md` files
 - `check-no-build-artifacts.sh`
+
+
+## 2026-11-29
+
+### Change Set: P0–P3 Backlog Implementation (Encrypted Memory, FAPI2/CDE Security, Temporal Integration, Flyway, Open Finance APIs, K8s Hardening & Governance Gates)
+
+Status: Done
+
+- **`EAF-US-010` (P0 — Encrypted Memory at Rest):** Added `MemoryEncryptionCodec` (AES-256-GCM, `ENC:v1:` prefix, `XBANK_MEMORY_ENCRYPTION_KEY` Base64 key or deterministic dev key, fail-closed tamper rejection) and updated `PersistentMemoryManager` to encrypt all persisted session files at rest (`MemoryEncryptionCodecTest`: 5/5, `PersistentMemoryManagerTest`: 5/5).
+- **`EAF-US-018` (P0 — `CdeVerifier` & `SecurityConfig`):** Implemented executable FAPI2 `CdeVerifier` (`Authorization: Bearer`, `DPoP` JWT `typ=dpop+jwt`/`alg`/`htm`/`htu`/`jti` replay protection/`iat` freshness, `X-Client-Cert-SHA256` mTLS thumbprint & `cnf.x5t#S256` binding, CDE route enforcement) and stateless Spring Security `SecurityFilterChain` in `SecurityConfig` (`CdeVerifierTest`: 7/7).
+- **`EAF-US-005` & `EAF-US-014` (P1 — PRD JSON Validation & Temporal Integration):** Added strict Jackson `ObjectMapper` array/`TaskDTO` field validation in `RequirementOrchestratorActivitiesImpl` (`RequirementOrchestratorActivitiesImplTest`: 5/5) and real Temporal `TestWorkflowEnvironment` integration tests in `OpenFinanceWorkflowImplTest` covering PRD translation, `AgentHarnessActivities`, and `approveCab(true/false)` signals (3/3).
+- **`EAF-US-011` (P1 — Extended PII Masking & Log Sanitization):** Extended `PiiMaskerFilter` to mask UAE Emirates IDs (`784-YYYY-NNNNNNN-C`), customer IDs (`CUST-*`), and labeled 64-char hex card tokens; added `LogSanitizer.sanitizeSingleLine` CRLF neutralization (`PiiMaskerFilterTest`: 4/4, `LogSanitizerTest`: 2/2).
+- **`EAF-US-013` (P2 — Flyway Migrations & OpenShift Profile):** Added `V1__init_regulatory_rules.sql`, `V2__init_accounts_and_cde_cards.sql` (isolated without cross-table FKs), `V3__init_audit_tra_tables.sql`, `V4__seed_regulatory_rules.sql`, and `src/main/resources/application-openshift.yml` (`ddl-auto: validate`, `flyway.enabled: true`) (`FlywayMigrationAndProfileTest`: 2/2).
+- **`EAF-US-016` (P2 — Open Finance FAPI2 REST Controllers & DTOs):** Added `AccountBalanceController` (`GET /api/v1/accounts/{accountId}/balance`), `CardAuthorizationController` (`POST /api/v1/cards/authorize`), `HealthController` (`/health/live`, `/health/ready`), and immutable Java records (`AccountBalanceResponse`, `CardAuthorizationRequest`, `CardAuthorizationResponse`) verified with `@WebMvcTest` + `SecurityConfig` + `CdeVerifier` (`AccountBalanceControllerTest`: 4/4, `CardAuthorizationControllerTest`: 4/4).
+- **`EAF-US-019` & `EAF-US-020` (P2 — K8s Hardening & Non-Root Dockerfile):** Added `infrastructure/k8s/04a-redis-headless.yaml`, `05a-postgres-headless.yaml`, and `06-network-policy.yaml`; added liveness/readiness probes, pinned image tags (`xbank/harness:1.0.0-SNAPSHOT`, `redis:7.2.5-alpine`, `pgvector/pgvector:pg16`), and security contexts in `01-deployment.yaml`, `04-redis-ha.yaml`, and `05-postgres-ha.yaml`; added non-root multi-stage `Dockerfile`.
+- **`EAF-US-023` (P3 — Governance Gates, Debt Calculator & TRA Export):** Implemented blocking compliance & RTM drift gate in `QualityGates`, Technical Debt Index `sum(complexity * riskWeight)` in `DebtCalculator`, and deterministic JSON `TraReport` builder (`QualityGatesTest`: 4/4, `DebtCalculatorTest`: 4/4, `TriangleValidatorTest`: 3/3).
+
+Validation:
+
+- `mvn clean test` — **80 tests run, 0 failures, 0 errors, 0 skipped** across 27 test classes (JaCoCo `0.8.15` report generated across 77 classes)
+- `mvn -DskipTests package` — Spring Boot fat JAR repackaged cleanly
+- `bash scripts/validate-diagrams.sh` — all PlantUML diagrams valid
+- Markdown local relative link check across all `.md` files — zero broken links
+- `mvn clean` — zero `target/` artifacts left in workspace

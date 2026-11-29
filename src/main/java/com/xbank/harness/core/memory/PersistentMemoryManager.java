@@ -5,16 +5,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.nio.charset.StandardCharsets;
 
 /**
- * Implementation of MemoryManager providing Persistent Storage.
+ * Implementation of MemoryManager providing Persistent Storage encrypted at rest with AES-256-GCM.
  * Uses a dedicated directory that persists across agent restarts.
  */
 @Component
@@ -23,31 +23,44 @@ public class PersistentMemoryManager implements MemoryManager {
     private final Path memoryDir;
     private final PiiMaskerFilter piiMaskerFilter;
     private final MemoryTrustScorer trustScorer;
+    private final MemoryEncryptionCodec encryptionCodec;
 
     public PersistentMemoryManager() {
-        this(Paths.get("data", "agent-memory"), new PiiMaskerFilter(), new MemoryTrustScorer());
+        this(Paths.get("data", "agent-memory"), new PiiMaskerFilter(), new MemoryTrustScorer(), new MemoryEncryptionCodec());
     }
 
     @Autowired
-    public PersistentMemoryManager(PiiMaskerFilter piiMaskerFilter, MemoryTrustScorer trustScorer) {
-        this(Paths.get("data", "agent-memory"), piiMaskerFilter, trustScorer);
+    public PersistentMemoryManager(
+            PiiMaskerFilter piiMaskerFilter,
+            MemoryTrustScorer trustScorer,
+            MemoryEncryptionCodec encryptionCodec) {
+        this(Paths.get("data", "agent-memory"), piiMaskerFilter, trustScorer, encryptionCodec);
     }
 
     public PersistentMemoryManager(Path memoryDir) {
-        this(memoryDir, new PiiMaskerFilter(), new MemoryTrustScorer());
+        this(memoryDir, new PiiMaskerFilter(), new MemoryTrustScorer(), new MemoryEncryptionCodec());
     }
 
     public PersistentMemoryManager(Path memoryDir, PiiMaskerFilter piiMaskerFilter) {
-        this(memoryDir, piiMaskerFilter, new MemoryTrustScorer());
+        this(memoryDir, piiMaskerFilter, new MemoryTrustScorer(), new MemoryEncryptionCodec());
     }
 
     public PersistentMemoryManager(
             Path memoryDir,
             PiiMaskerFilter piiMaskerFilter,
             MemoryTrustScorer trustScorer) {
+        this(memoryDir, piiMaskerFilter, trustScorer, new MemoryEncryptionCodec());
+    }
+
+    public PersistentMemoryManager(
+            Path memoryDir,
+            PiiMaskerFilter piiMaskerFilter,
+            MemoryTrustScorer trustScorer,
+            MemoryEncryptionCodec encryptionCodec) {
         this.memoryDir = memoryDir.toAbsolutePath().normalize();
         this.piiMaskerFilter = piiMaskerFilter;
         this.trustScorer = trustScorer;
+        this.encryptionCodec = encryptionCodec;
         try {
             if (!Files.exists(this.memoryDir)) {
                 Files.createDirectories(this.memoryDir);
@@ -60,14 +73,17 @@ public class PersistentMemoryManager implements MemoryManager {
     @Override
     public String loadContext(String sessionId) {
         Path sessionFile = resolveSessionFile(sessionId);
-        if (Files.exists(sessionFile)) {
-            try {
-                return piiMaskerFilter.mask(Files.readString(sessionFile));
-            } catch (IOException e) {
-                System.err.println("Failed to read memory for session file: " + sessionFile.getFileName());
-            }
+        if (!Files.exists(sessionFile)) {
+            return "";
         }
-        return "";
+        String rawPayload;
+        try {
+            rawPayload = Files.readString(sessionFile, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to read memory for session file: " + sessionFile.getFileName(), e);
+        }
+        String decrypted = encryptionCodec.decrypt(rawPayload);
+        return piiMaskerFilter.mask(decrypted);
     }
 
     @Override
@@ -79,9 +95,10 @@ public class PersistentMemoryManager implements MemoryManager {
             String persistedContext = trustDecision.allowed()
                     ? filteredContext
                     : blockedMemoryWrite(trustDecision);
-            Files.writeString(sessionFile, persistedContext);
+            String encryptedPayload = encryptionCodec.encrypt(persistedContext);
+            Files.writeString(sessionFile, encryptedPayload, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            System.err.println("Failed to write memory for session file: " + sessionFile.getFileName());
+            throw new IllegalStateException("Failed to write memory for session file: " + sessionFile.getFileName(), e);
         }
     }
 

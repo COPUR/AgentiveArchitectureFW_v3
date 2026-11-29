@@ -15,6 +15,10 @@ spec:
       labels:
         app: xbank-harness
     spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -27,7 +31,7 @@ spec:
             topologyKey: "kubernetes.io/hostname"
       containers:
       - name: harness-app
-        image: xbank/harness:latest
+        image: xbank/harness:1.0.0-SNAPSHOT
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8080
@@ -46,6 +50,32 @@ spec:
             secretKeyRef:
               name: postgres-credentials
               key: password
+        - name: XBANK_REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: password
+        - name: XBANK_MEMORY_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: harness-encryption-key
+              key: aes256_base64
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
         resources:
           requests:
             memory: "1Gi"
@@ -56,3 +86,6 @@ spec:
         securityContext:
           allowPrivilegeEscalation: false
           runAsNonRoot: true
+          capabilities:
+            drop:
+              - ALL

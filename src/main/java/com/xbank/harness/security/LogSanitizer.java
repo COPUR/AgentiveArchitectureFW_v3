@@ -14,4 +14,9 @@ public class LogSanitizer {
     public String sanitize(String message) {
         return piiMaskerFilter.mask(message);
     }
+
+    public String sanitizeSingleLine(String message) {
+        String masked = piiMaskerFilter.mask(message);
+        return masked.replaceAll("[\\r\\n]+", " ").trim();
+    }
 }

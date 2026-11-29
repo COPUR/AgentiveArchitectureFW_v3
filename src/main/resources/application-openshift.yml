@@ -1,0 +1,22 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+server:
+  shutdown: graceful
+
+xbank:
+  memory:
+    encryption:
+      key: ${XBANK_MEMORY_ENCRYPTION_KEY:}
+  security:
+    mtls:
+      trusted-thumbprints: ${XBANK_MTLS_TRUSTED_THUMBPRINTS:}

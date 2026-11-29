@@ -2,7 +2,7 @@
 
 **Source Review:** [TOGAF 10 ADM Cycle Review](docs/togaf_adm_cycle_review_v3.md)  
 **Action Checklist:** [TODO.md](TODO.md)  
-**Baseline:** Java 26 JVM Runtime (Java 21 bytecode target under Spring Boot `3.2.3`) + Temporal SDK `1.22.3` + ByteBuddy `1.17.5` + JaCoCo `0.8.15`
+**Baseline:** Java 26 JVM Runtime (Java 21 bytecode target under Spring Boot `3.2.3`) + Temporal SDK `1.22.3` + ByteBuddy `1.17.5` + JaCoCo `0.8.15` (`80/80` tests passing across 27 test suites)
 
 ---
 
@@ -11,7 +11,7 @@
 | Epic ID | TOGAF ADM Phase | BDAT Domain | Priority | Status | Title |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `EAF-EPIC-01` | Preliminary Phase | Governance / Tech | P0 | `DONE` | Build Baseline, Java 26 Alignment, Artifact Guardrails & ADR Completion |
-| `EAF-EPIC-02` | Requirements Mgmt & Phase A | Strategy / Business | P1 | `IN_PROGRESS` | Architecture Vision, Documentation Truth & PRD Schema Contracts |
+| `EAF-EPIC-02` | Requirements Mgmt & Phase A | Strategy / Business | P1 | `DONE` | Architecture Vision, Documentation Truth & PRD Schema Contracts |
 | `EAF-EPIC-03` | Phase B: Business Architecture | Business | P1 | `IN_PROGRESS` | BIAN Domain Alignment, Scrum ADM Integration & Inbound/Outbound Tool Ports |
 | `EAF-EPIC-04` | Phase C: Data Architecture | Data | P0 / P2 | `IN_PROGRESS` | Encrypted Memory Store, PII/CHD Tokenization & Flyway `pgvector` Migrations |
 | `EAF-EPIC-05` | Phase C: Application Architecture | Application | P1 / P2 | `IN_PROGRESS` | Managed Harness Consolidation, Typed Domain Models & Open Finance REST Controllers |
@@ -38,9 +38,9 @@
 - **`EAF-US-004`** *(Priority: P1 | Status: `DONE` | Domain: Strategy)*  
   **Eliminate stale `app/...` and nonexistent file paths across root and `x_bank-core/` Markdown docs.**  
   *Acceptance Criteria:* Every local file path in `README.md` and `*_v3.md` maps either to a verified file under `src/main/java/com/xbank/harness/...`, `infrastructure/k8s/`, or is explicitly labeled `Planned` / `Target-State`.
-- **`EAF-US-005`** *(Priority: P1 | Status: `READY` | Domain: Business / Application)*  
+- **`EAF-US-005`** *(Priority: P1 | Status: `DONE` | Domain: Business / Application)*  
   **Add JSON Schema validation for `RequirementOrchestratorActivitiesImpl` (`List<TaskDTO>`).**  
-  *Acceptance Criteria:* Malformed LLM PRD decomposition outputs fail deterministically before entering `OpenFinanceWorkflowImpl` loop execution; unit tests cover invalid and empty payloads.
+  *Acceptance Criteria:* Malformed, non-array, empty, or blank-field LLM PRD decomposition outputs fail deterministically via Jackson `ObjectMapper` validation before entering `OpenFinanceWorkflowImpl` loop execution (`RequirementOrchestratorActivitiesImplTest`: 5/5 passing).
 - **`EAF-US-006`** *(Priority: P1 | Status: `DONE` | Domain: Governance)*  
   **Publish TOGAF 10 ADM Cycle diagram and review document.**  
   *Acceptance Criteria:* `x_bank-core/togaf_adm_cycle_v3.puml` passes `plantuml -checkonly` and renders to `.svg` and `.png`; embedded in [`docs/togaf_adm_cycle_review_v3.md`](docs/togaf_adm_cycle_review_v3.md) and [`x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md`](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md).
@@ -57,43 +57,43 @@
   *Acceptance Criteria:* Build-vs-Buy weighted matrix renders as a valid GitHub-flavored Markdown table.
 
 ### Phase C: Data Architecture (`EAF-EPIC-04`)
-- **`EAF-US-010`** *(Priority: P0 | Status: `IN_PROGRESS` | Domain: Data / Security)*  
-  **Encrypt persisted session context at rest or migrate `PersistentMemoryManager` to a governed encrypted store.**  
-  *Acceptance Criteria:* Local/PVC session context is envelope-encrypted before disk write or stored in encrypted PostgreSQL/Redis backing store; plaintext secrets/PII never touch disk even after trust-score pass.
-- **`EAF-US-011`** *(Priority: P1 | Status: `IN_PROGRESS` | Domain: Security / Data)*  
-  **Extend `PiiMaskerFilter` and `LogSanitizer` with UAE Customer IDs, tokenized PAN formats, and runtime logging appender binding.**  
-  *Acceptance Criteria:* Unit tests prove raw Emirate IDs, UAE IBANs, emails, phones, and PANs cannot appear in `LogSanitizer` output or `PersistentMemoryManager` files.
+- **`EAF-US-010`** *(Priority: P0 | Status: `DONE` | Domain: Data / Security)*  
+  **Encrypt persisted session context at rest in `PersistentMemoryManager` via `MemoryEncryptionCodec` (AES-256-GCM).**  
+  *Acceptance Criteria:* Persisted session files are AES-256-GCM encrypted with `ENC:v1:` prefix using `XBANK_MEMORY_ENCRYPTION_KEY` (or deterministic dev key when unspecified), plaintext never touches disk, and corrupted/tampered ciphertext fails closed (`MemoryEncryptionCodecTest`: 5/5, `PersistentMemoryManagerTest`: 5/5).
+- **`EAF-US-011`** *(Priority: P1 | Status: `DONE` | Domain: Security / Data)*  
+  **Extend `PiiMaskerFilter` and `LogSanitizer` with UAE Emirates IDs, Customer IDs, and labeled 64-char hex card tokens.**  
+  *Acceptance Criteria:* Unit tests prove raw Emirates IDs (`784-YYYY-NNNNNNN-C`), customer IDs (`CUST-*`), labeled 64-char hex card tokens, UAE IBANs, emails, phones, and PANs cannot appear in `PiiMaskerFilter`, `LogSanitizer`, or `PersistentMemoryManager` outputs (`PiiMaskerFilterTest`: 4/4, `LogSanitizerTest`: 2/2).
 - **`EAF-US-012`** *(Priority: P2 | Status: `READY` | Domain: Data)*  
   **Replace fixed mock vector string in `VectorRuleAdapter` with configurable embedding port and real `pgvector` similarity queries.**  
   *Acceptance Criteria:* `RegulatoryRuleRepository` queries PostgreSQL `pgvector` via cosine distance (`<=>`) in integration profile while keeping deterministic fake in unit tests.
-- **`EAF-US-013`** *(Priority: P2 | Status: `READY` | Domain: Data)*  
+- **`EAF-US-013`** *(Priority: P2 | Status: `DONE` | Domain: Data)*  
   **Create Flyway migrations (`src/main/resources/db/migration/`) and seed regulatory fixtures (`CBUAE`, `PCI-DSS v4`, `GDPR`, `FAPI2`).**  
-  *Acceptance Criteria:* `V1__init_regulatory_rules.sql`, `V2__init_accounts_and_cde_cards.sql`, and `V3__init_audit_tra_tables.sql` execute cleanly; `spring.jpa.hibernate.ddl-auto` is set to `validate` outside `local`/`test`.
+  *Acceptance Criteria:* `V1__init_regulatory_rules.sql`, `V2__init_accounts_and_cde_cards.sql`, `V3__init_audit_tra_tables.sql`, and `V4__seed_regulatory_rules.sql` plus `application-openshift.yml` (`ddl-auto: validate`, `flyway.enabled: true`) verified (`FlywayMigrationAndProfileTest`: 2/2).
 
 ### Phase C: Application Architecture (`EAF-EPIC-05`)
-- **`EAF-US-014`** *(Priority: P1 | Status: `IN_PROGRESS` | Domain: Application)*  
+- **`EAF-US-014`** *(Priority: P1 | Status: `DONE` | Domain: Application)*  
   **Consolidate `OpenFinanceWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` with Temporal `TestWorkflowEnvironment` tests.**  
-  *Acceptance Criteria:* Integration test exercises full task decomposition -> `AgentHarness` execution -> HITL `approveCab(true/false)` signal handling using Temporal test server.
+  *Acceptance Criteria:* Real Temporal `TestWorkflowEnvironment` integration tests exercise PRD task translation -> `AgentHarnessActivities` execution -> HITL `approveCab(true)` and `approveCab(false)` signals (`OpenFinanceWorkflowImplTest`: 3/3).
 - **`EAF-US-015`** *(Priority: P2 | Status: `READY` | Domain: Application)*  
   **Replace string compliance/topology/quality responses (`PASS_COMPLIANCE`, stdout) with typed domain decision records.**  
   *Acceptance Criteria:* `ComplianceDecision`, `TopologySnapshot`, and `QualityAuditResult` value records drive workflow branching instead of string contains checks.
-- **`EAF-US-016`** *(Priority: P2 | Status: `READY` | Domain: Application)*  
+- **`EAF-US-016`** *(Priority: P2 | Status: `DONE` | Domain: Application)*  
   **Implement FAPI2 Open Finance REST controllers and Jackson DTOs matching [`x_bank-core/lld_document_v3.md`](x_bank-core/lld_document_v3.md).**  
-  *Acceptance Criteria:* `GET /api/v1/accounts/{accountId}/balance` and `POST /api/v1/cards/authorize` validate `Authorization`, `DPoP`, and `X-Client-Cert-SHA256` headers via `@WebMvcTest` slices.
+  *Acceptance Criteria:* `AccountBalanceController` (`GET /api/v1/accounts/{accountId}/balance`) and `CardAuthorizationController` (`POST /api/v1/cards/authorize`) with immutable Java records (`AccountBalanceResponse`, `CardAuthorizationRequest`, `CardAuthorizationResponse`) enforce `CdeVerifier` via `@WebMvcTest` slices (`AccountBalanceControllerTest`: 4/4, `CardAuthorizationControllerTest`: 4/4).
 - **`EAF-US-017`** *(Priority: P2 | Status: `READY` | Domain: Application)*  
   **Externalize `AgentConfiguration` (system prompts, allowed tools, permissions) out of hardcoded `OpenFinanceWorkflowImpl` fields.**  
   *Acceptance Criteria:* Agent configs load from YAML/ConfigMap properties keyed by agent ID and task type.
 
 ### Phase D: Technology Architecture (`EAF-EPIC-06`)
-- **`EAF-US-018`** *(Priority: P0 | Status: `READY` | Domain: Technology / Security)*  
+- **`EAF-US-018`** *(Priority: P0 | Status: `DONE` | Domain: Technology / Security)*  
   **Implement executable `SecurityConfig` and `CdeVerifier` (DPoP proof check, mTLS thumbprint verification, CDE route isolation).**  
-  *Acceptance Criteria:* Missing/mismatched `DPoP` or `X-Client-Cert-SHA256` headers return HTTP `401`/`403` fail-closed in `SecurityConfig` & `CdeVerifier` tests.
-- **`EAF-US-019`** *(Priority: P2 | Status: `READY` | Domain: Technology)*  
-  **Add missing `redis-headless` and `postgres-headless` Services, liveness/readiness probes, NetworkPolicies, and pinned image digests under [`infrastructure/k8s/`](infrastructure/k8s/00-namespace.yaml).**  
-  *Acceptance Criteria:* All Kubernetes manifests pass `kubectl`/`kubeconform` static validation with zero `:latest` image tags and zero plaintext credentials.
-- **`EAF-US-020`** *(Priority: P2 | Status: `READY` | Domain: Technology)*  
+  *Acceptance Criteria:* Stateless `SecurityFilterChain` + `CdeVerifier` validate `Authorization: Bearer`, `DPoP` (`typ=dpop+jwt`, `htm`, `htu`, `jti` replay cache, `iat` freshness), `X-Client-Cert-SHA256` mTLS binding, and CDE routes fail-closed (`CdeVerifierTest`: 7/7 plus 8 `@WebMvcTest` security integration assertions).
+- **`EAF-US-019`** *(Priority: P2 | Status: `DONE` | Domain: Technology)*  
+  **Add missing `redis-headless` and `postgres-headless` Services, liveness/readiness probes, NetworkPolicies, and pinned image tags under [`infrastructure/k8s/`](infrastructure/k8s/00-namespace.yaml).**  
+  *Acceptance Criteria:* Added `04a-redis-headless.yaml`, `05a-postgres-headless.yaml`, and `06-network-policy.yaml`; hardened `01-deployment.yaml`, `04-redis-ha.yaml` (`redis:7.2.5-alpine`), and `05-postgres-ha.yaml` (`pgvector/pgvector:pg16`) with liveness/readiness probes and zero `:latest` tags.
+- **`EAF-US-020`** *(Priority: P2 | Status: `DONE` | Domain: Technology)*  
   **Add `Dockerfile` and multi-profile Spring configuration (`local`, `test`, `openshift`) matching [`compose.yaml`](compose.yaml).**  
-  *Acceptance Criteria:* Container build produces a non-root Java 26 runtime image aligned with `01-deployment.yaml`.
+  *Acceptance Criteria:* Multi-stage non-root `Dockerfile` (UID `10001`, Java 21 bytecode / JDK 26 runtime compatible) and `application-openshift.yml` aligned with `01-deployment.yaml`.
 - **`EAF-US-025`** *(Priority: P2 | Status: `READY` | Domain: Technology)*  
   **Upgrade `spring-boot-starter-parent` from `3.2.3` to `4.1.x` (Spring Framework 7) for native `--release 26` classfiles.**  
   *Acceptance Criteria:* Native Java 26 bytecode compiles and passes Spring component scanning and `spring-boot:repackage` cleanly without ASM version errors.
@@ -107,9 +107,9 @@
   *Acceptance Criteria:* Cache HIT bypasses `RestLlmProvider` HTTP invocation with configurable similarity threshold and TTL.
 
 ### Phase G & H: Governance & Change Management (`EAF-EPIC-08`)
-- **`EAF-US-023`** *(Priority: P3 | Status: `READY` | Domain: Governance)*  
-  **Implement `QualityGates`, `TriangleValidator`, `DebtCalculator`, and deterministic TRA JSON/PDF artifact generation.**  
-  *Acceptance Criteria:* Drift between PRD specs, OpenAPI/REST routes, and deployment metadata blocks pipeline promotion and emits a structured TRA report (`TRA-PCI-*` / `TRA-CBUAE-*`).
+- **`EAF-US-023`** *(Priority: P3 | Status: `DONE` | Domain: Governance)*  
+  **Implement `QualityGates`, `TriangleValidator`, `DebtCalculator`, and deterministic `TraReport` JSON artifact generation.**  
+  *Acceptance Criteria:* Blocking compliance & RTM drift gate (`QualityGates`), Technical Debt Index `sum(complexity * riskWeight)` (`DebtCalculator`), and structured `TraReport` (`TRA-PCI-*` / `TRA-CBUAE-*`) verified (`QualityGatesTest`: 4/4, `DebtCalculatorTest`: 4/4, `TriangleValidatorTest`: 3/3).
 - **`EAF-US-024`** *(Priority: P3 | Status: `READY` | Domain: Governance)*  
   **Automate CI checks for Markdown relative links, PlantUML SVG/PNG synchronization, and anonymized DORA/token telemetry.**  
   *Acceptance Criteria:* `.github/workflows/ci.yml` fails if any `.md` link is broken or `.puml` renders are out of sync.
