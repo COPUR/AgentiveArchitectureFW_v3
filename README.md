@@ -29,7 +29,7 @@ This framework is built upon the primary example of successful harness engineeri
 
 The equation is simple: **`Agent = Model + Managed Harness + Dynamic Tools`**
 
-![C4 Context Diagram](x_bank-core/c4_context_v3.png)
+![C4 Context Diagram](x_bank-core/c4_context_v3.svg)
 
 This ensures that the AI cannot hallucinate outside of strict regulatory boundaries, specifically conforming to:
 - **CBUAE Circular 3/2025 (Open Finance)**
@@ -42,7 +42,7 @@ This ensures that the AI cannot hallucinate outside of strict regulatory boundar
 ## 🤖 The Dynamic Tool Domains
 Previously, the E2E execution was decoupled into 5 rigid sequential agents. Under the new Managed Harness pattern, these are now **Dynamic Tool Domains**. The central `AgentHarness` autonomously selects tools from these domains based on the current isolated task:
 
-![C4 Harness Manager Diagram](x_bank-core/c4_harness_manager_v3.png)
+![C4 Harness Manager Diagram](x_bank-core/c4_harness_manager_v3.svg)
 
 1. **Ingestion Tools**: Parses Jira/Confluence webhooks to extract structured BIAN boundaries.
 2. **Topology Tools (`VectorSearchService`, `AlfabetClient`)**: Queries live CMDB APIs and vector databases to synthesize low-level designs.
@@ -59,7 +59,9 @@ The Cognitive Harness is now fully codified in Java, utilizing dynamic sequencin
 - **`ObservabilityLifecycleHooks.java`**: Injects `TraceLogger` and `TokenTracker` around every tool execution.
 
 ### 📊 Strategic SWOT Analysis
-Please refer to the `x_bank-core/8_togaf_agile_radar...` document for the **3-Year TCO CapEx/OpEx breakdown** and the strategic Agentive SWOT Analysis (mitigating GPU hardware costs and TTFT constraints).
+Please refer to the [`x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md`](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md) document for the **3-Year TCO CapEx/OpEx breakdown** and the strategic Agentive SWOT Analysis (mitigating GPU hardware costs and TTFT constraints).
+
+![Strategic SWOT Analysis](x_bank-core/swot_analysis.svg)
 
 
 ## 🏗 Enterprise Technology Stack
@@ -83,25 +85,30 @@ AgentiveArchitectureFW_v3/
 │   ├── agents/                                 # Tool connectors & quarantined legacy reference agents
 │   │   └── tools/                              # AlfabetClient, ConfluenceConnector, JiraConnector, VectorSearchService
 │   ├── compliance/                             # ComplianceUseCase, ComplianceService, RegulatoryRuleEntity/Repository, VectorRuleAdapter
-│   ├── config/                                 # CacheConfig, RequiredRuntimeConfigValidator, SecurityConfig (shell)
-│   ├── core/                                   # AgentHarness, RestLlmProvider, ObservabilityLifecycleHooks, PersistentMemoryManager, MemoryTrustScorer
-│   ├── evaluation/                             # TriangleValidator, QualityGates (scaffold)
+│   ├── config/                                 # CacheConfig, RequiredRuntimeConfigValidator, SecurityConfig (FAPI2 DPoP/mTLS)
+│   ├── core/                                   # AgentHarness, RestLlmProvider, ObservabilityLifecycleHooks, PersistentMemoryManager, MemoryEncryptionCodec, MemoryTrustScorer
+│   ├── evaluation/                             # TriangleValidator, QualityGates, TraReport
 │   ├── governance/                             # GovernanceUseCase, GovernanceService
 │   ├── ingestion/                              # IngestionUseCase, IngestionService, Requirement
-│   ├── observability/                          # TokenTracker, TraceLogger, DebtCalculator (scaffold)
-│   ├── orchestration/                          # IntentListener, OpenFinanceWorkflowImpl, TemporalConfig, KafkaConfig
+│   ├── observability/                          # TokenTracker, TraceLogger, DebtCalculator
+│   ├── orchestration/                          # IntentListener, OpenFinanceWorkflowImpl, TemporalConfig, KafkaConfig, AccountBalanceController, CardAuthorizationController, HealthController
 │   ├── prompts/                                # Registry, Templates
 │   ├── quality/                                # QualityUseCase, QualityService
-│   ├── security/                               # PiiMaskerFilter, LogSanitizer, CdeVerifier (shell), PomRemediator
+│   ├── security/                               # PiiMaskerFilter, LogSanitizer, CdeVerifier (DPoP/mTLS/CDE), PomRemediator
 │   ├── services/                               # Deprecated legacy workflow/service reference classes (quarantined)
 │   └── topology/                               # TopologyUseCase, TopologyService
+├── src/main/resources/db/migration/            # Flyway V1–V4 migrations (regulatory_rules, accounts, CDE cards, audit/TRA)
 ├── infrastructure/k8s/                         # Active-Active OpenShift / Kubernetes manifests (xbank-agentive)
 │   ├── 00-namespace.yaml
-│   ├── 01-deployment.yaml                      # PodAntiAffinity + postgres-credentials Secret ref
+│   ├── 01-deployment.yaml                      # PodAntiAffinity + probes + postgres-credentials Secret ref
 │   ├── 02-service.yaml
 │   ├── 03-route.yaml
-│   ├── 04-redis-ha.yaml                        # StatefulSet for Distributed Cache
-│   └── 05-postgres-ha.yaml                     # StatefulSet for PostgreSQL pgvector
+│   ├── 04-redis-ha.yaml                        # StatefulSet for Distributed Cache (pinned redis:7.2.5-alpine)
+│   ├── 04a-redis-headless.yaml                 # Headless Service for Redis StatefulSet
+│   ├── 05-postgres-ha.yaml                     # StatefulSet for PostgreSQL pgvector (pinned pgvector/pgvector:pg16)
+│   ├── 05a-postgres-headless.yaml              # Headless Service for PostgreSQL StatefulSet
+│   └── 06-network-policy.yaml                  # Default-deny & service-scoped NetworkPolicies
+├── Dockerfile                                  # Non-root multi-stage Java 26 JVM / Java 21 bytecode image
 ├── x_bank-core/                                # BDAT & TOGAF ADM specs, C4/Sequence/State/ADM PlantUML & renders
 ├── docs/togaf_adm_cycle_review_v3.md           # Full TOGAF 10 ADM Cycle Review & Reality Matrix
 ├── scripts/validate-diagrams.sh                # PlantUML validation hook
@@ -111,7 +118,7 @@ AgentiveArchitectureFW_v3/
 └── pom.xml                                     # Maven Java 26 build configuration
 ```
 
-*Note: Flyway database migrations (`src/main/resources/db/migration/`), container `Dockerfile`, and FAPI2 REST account/card controllers remain planned deliverables tracked in [BACKLOG.md](BACKLOG.md) (`EAF-US-013`, `EAF-US-016`, `EAF-US-020`).*
+*Note: Real `pgvector` embeddings in `VectorRuleAdapter` (`EAF-US-012`), externalized `AgentConfiguration` (`EAF-US-017`), anonymized DORA rollup (`EAF-US-024`), and Spring Boot `4.1.x` upgrade (`EAF-US-025`) remain tracked in [BACKLOG.md](BACKLOG.md).*
 
 ---
 
