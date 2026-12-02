@@ -31,7 +31,7 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    public static final String FAPI2_VERIFIED_ATTR = "xbank.fapi2.verified";
+    public static final String FAPI2_VERIFIED_ATTR = "xbank.fapi2.verified"; // gitleaks:allow
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, CdeVerifier cdeVerifier) throws Exception {

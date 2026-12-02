@@ -28,7 +28,7 @@ spec:
               topologyKey: "topology.kubernetes.io/zone"
       containers:
       - name: redis
-        image: redis:7.2.5-alpine
+        image: redis:8.4.0-alpine
         command: ["redis-server", "--appendonly", "yes", "--cluster-enabled", "yes"]
         ports:
         - containerPort: 6379

@@ -41,7 +41,7 @@ X-Client-Cert-SHA256: <mTLS-cert-hash>
 ```json
 {
 
-  "card_token": "a6c3827d8fbe84029cbb863f84dfef2a87df84fa38de2847ff847da938e284ef",
+  "card_token": "tok_example_0000000000000000",
 
   "amount": 450.00,
 
