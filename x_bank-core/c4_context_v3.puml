@@ -1,5 +1,5 @@
 @startuml c4_context_v3
-!include <c4/C4_Context>
+!include <C4/C4_Context>
 
 LAYOUT_WITH_LEGEND()
 
