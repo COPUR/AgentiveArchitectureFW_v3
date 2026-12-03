@@ -1,5 +1,5 @@
 @startuml deployment_managed_harness_v3
-!include <c4/C4_Deployment>
+!include <C4/C4_Deployment>
 
 LAYOUT_WITH_LEGEND()
 

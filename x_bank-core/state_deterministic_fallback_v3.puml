@@ -1,5 +1,5 @@
 @startuml state_deterministic_fallback_v3
-!theme plain
+skinparam shadowing false
 hide empty description
 
 [*] --> Payload_Intercepted : LLD Schema Arrives at Agent 3

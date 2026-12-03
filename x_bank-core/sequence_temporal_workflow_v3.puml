@@ -1,5 +1,5 @@
 @startuml sequence_temporal_workflow_v3
-!theme plain
+skinparam shadowing false
 autonumber
 
 skinparam BoxPadding 10

@@ -1,5 +1,5 @@
 @startuml c4_harness_manager_v3
-!include <c4/C4_Component>
+!include <C4/C4_Component>
 
 LAYOUT_WITH_LEGEND()
 
