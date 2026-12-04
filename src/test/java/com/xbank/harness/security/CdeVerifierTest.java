@@ -143,6 +143,59 @@ class CdeVerifierTest {
         assertEquals("CDE_METHOD_FORBIDDEN", deleteRes.errorCode());
     }
 
+    @Test
+    void coversRouteNullsConstructorsThumbprintFormatsAndDpopValidationEdgeCases() {
+        CdeVerifier defaultVerifier = new CdeVerifier();
+        CdeVerifier csvVerifier = new CdeVerifier(VALID_CERT_HEX + " , " + OTHER_CERT_HEX);
+        assertFalse(defaultVerifier.isCdeRoute(null));
+        assertFalse(defaultVerifier.isCdeRoute("  "));
+        assertTrue(defaultVerifier.isCdeRoute("/api/v1/cards"));
+        assertTrue(defaultVerifier.isCdeRoute("/api/v1/cde"));
+        assertFalse(defaultVerifier.isProtectedOpenFinanceRoute(null));
+        assertTrue(defaultVerifier.isProtectedOpenFinanceRoute("/api/v1/accounts"));
+
+        // Invalid request context & empty bearer
+        assertEquals("INVALID_REQUEST_CONTEXT",
+                defaultVerifier.verify("", "/api/v1/accounts", "Bearer tok", "a.b.c", VALID_CERT_HEX).errorCode());
+        assertEquals("EMPTY_BEARER_TOKEN",
+                defaultVerifier.verify("GET", "/api/v1/accounts", "Bearer   ", "a.b.c", VALID_CERT_HEX).errorCode());
+
+        // Invalid mTLS format and explicit binding mismatch
+        assertEquals("INVALID_MTLS_THUMBPRINT_FORMAT",
+                defaultVerifier.verify("GET", "/api/v1/accounts", "Bearer tok", "a.b.c", "short-cert").errorCode());
+        assertEquals("MTLS_THUMBPRINT_MISMATCH",
+                csvVerifier.verify("GET", "/api/v1/accounts", "Bearer tok", "a.b.c", VALID_CERT_HEX, OTHER_CERT_HEX).errorCode());
+
+        // Malformed / invalid encoding / missing iat & jti DPoP proofs
+        assertEquals("MALFORMED_DPOP_JWT",
+                defaultVerifier.verify("GET", "/api/v1/accounts", "Bearer tok", "only.two", VALID_CERT_HEX).errorCode());
+        assertEquals("INVALID_DPOP_ENCODING",
+                defaultVerifier.verify("GET", "/api/v1/accounts", "Bearer tok", "!!!.???.sig", VALID_CERT_HEX).errorCode());
+
+        String noIat = base64Url("{\"typ\":\"dpop+jwt\",\"alg\":\"PS256\"}") + "."
+                + base64Url("{\"htm\":\"GET\",\"htu\":\"/api/v1/accounts\",\"jti\":\"j1\"}") + "." + base64Url("sig");
+        assertEquals("MISSING_DPOP_IAT",
+                defaultVerifier.verify("GET", "/api/v1/accounts", "Bearer tok", noIat, VALID_CERT_HEX).errorCode());
+
+        String noJti = buildDpopJwt("dpop+jwt", "PS256", "GET", "/api/v1/accounts", "", Instant.now().getEpochSecond());
+        assertEquals("MISSING_DPOP_JTI",
+                defaultVerifier.verify("GET", "/api/v1/accounts", "Bearer tok", noJti, VALID_CERT_HEX).errorCode());
+
+        // Base64URL 43-char thumbprint + opaque dotted bearer + query/fragment normalization + absolute URL mismatch
+        String base64UrlThumbprint = "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg";
+        CdeVerifier fixedVerifier = new CdeVerifier(FIXED_CLOCK, Duration.ofSeconds(60), null);
+        String okDpop = buildDpopJwt("dpop+jwt", "PS256", "GET",
+                "https://api.xbank.ae/api/v1/accounts/123/balance?foo=1#frag", "jti-b64-1", FIXED_NOW.getEpochSecond());
+        assertTrue(fixedVerifier.verify("GET", "/api/v1/accounts/123/balance?bar=2",
+                "Bearer not.a.jwt", okDpop, base64UrlThumbprint, base64UrlThumbprint).allowed());
+
+        String mismatchAbsDpop = buildDpopJwt("dpop+jwt", "PS256", "GET",
+                "https://other.xbank.ae/api/v1/accounts/123/balance", "jti-abs-2", FIXED_NOW.getEpochSecond());
+        assertEquals("DPOP_HTU_MISMATCH",
+                fixedVerifier.verify("GET", "https://api.xbank.ae/api/v1/accounts/123/balance",
+                        "Bearer tok", mismatchAbsDpop, base64UrlThumbprint).errorCode());
+    }
+
     private String buildDpopJwt(String typ, String alg, String htm, String htu, String jti, long iat) {
         String headerJson = "{\"typ\":\"" + typ + "\",\"alg\":\"" + alg + "\"}";
         String payloadJson = "{\"htm\":\"" + htm + "\",\"htu\":\"" + htu + "\",\"jti\":\"" + jti + "\",\"iat\":" + iat + "}";

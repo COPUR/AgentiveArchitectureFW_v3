@@ -135,6 +135,65 @@ class CardAuthorizationControllerTest {
                 .andExpect(jsonPath("$.error").value("DPOP_REPLAY_DETECTED"));
     }
 
+    @Test
+    void rejectsInvalidAmountCurrencyMerchantAndTransactionFields() throws Exception {
+        String uri = "http://localhost/api/v1/cards/authorize";
+
+        mockMvc.perform(post("/api/v1/cards/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"card_token":"%s","amount":0,"currency":"AED","merchant_id":"M1","transaction_id":"TX1"}
+                                """.formatted(VALID_CARD_TOKEN))
+                        .header(CdeVerifier.HEADER_AUTHORIZATION, "Bearer " + buildBoundBearerJwt(VALID_CERT_SHA256))
+                        .header(CdeVerifier.HEADER_DPOP, buildDpopJwt("POST", uri))
+                        .header(CdeVerifier.HEADER_CLIENT_CERT_SHA256, VALID_CERT_SHA256))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_AMOUNT"));
+
+        mockMvc.perform(post("/api/v1/cards/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"card_token":"%s","amount":10.0,"currency":"AE","merchant_id":"M1","transaction_id":"TX1"}
+                                """.formatted(VALID_CARD_TOKEN))
+                        .header(CdeVerifier.HEADER_AUTHORIZATION, "Bearer " + buildBoundBearerJwt(VALID_CERT_SHA256))
+                        .header(CdeVerifier.HEADER_DPOP, buildDpopJwt("POST", uri))
+                        .header(CdeVerifier.HEADER_CLIENT_CERT_SHA256, VALID_CERT_SHA256))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_CURRENCY"));
+
+        mockMvc.perform(post("/api/v1/cards/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"card_token":"%s","amount":10.0,"currency":"AED","merchant_id":" ","transaction_id":"TX1"}
+                                """.formatted(VALID_CARD_TOKEN))
+                        .header(CdeVerifier.HEADER_AUTHORIZATION, "Bearer " + buildBoundBearerJwt(VALID_CERT_SHA256))
+                        .header(CdeVerifier.HEADER_DPOP, buildDpopJwt("POST", uri))
+                        .header(CdeVerifier.HEADER_CLIENT_CERT_SHA256, VALID_CERT_SHA256))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("MISSING_MERCHANT_ID"));
+
+        mockMvc.perform(post("/api/v1/cards/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"card_token":"%s","amount":10.0,"currency":"AED","merchant_id":"M1","transaction_id":""}
+                                """.formatted(VALID_CARD_TOKEN))
+                        .header(CdeVerifier.HEADER_AUTHORIZATION, "Bearer " + buildBoundBearerJwt(VALID_CERT_SHA256))
+                        .header(CdeVerifier.HEADER_DPOP, buildDpopJwt("POST", uri))
+                        .header(CdeVerifier.HEADER_CLIENT_CERT_SHA256, VALID_CERT_SHA256))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("MISSING_TRANSACTION_ID"));
+
+        CardAuthorizationController directController = new CardAuthorizationController(new CdeVerifier());
+        var unauth = directController.authorizeCard(null, null, null, null, null);
+        org.junit.jupiter.api.Assertions.assertEquals(401, unauth.getStatusCode().value());
+
+        org.springframework.mock.web.MockHttpServletRequest verifiedRequest =
+                new org.springframework.mock.web.MockHttpServletRequest();
+        verifiedRequest.setAttribute(SecurityConfig.FAPI2_VERIFIED_ATTR, Boolean.TRUE);
+        var missingBody = directController.authorizeCard(null, null, null, null, verifiedRequest);
+        org.junit.jupiter.api.Assertions.assertEquals(400, missingBody.getStatusCode().value());
+    }
+
     private String buildDpopJwt(String method, String uri) {
         String header = "{\"typ\":\"dpop+jwt\",\"alg\":\"PS256\"}";
         String payload = "{\"htm\":\"" + method + "\",\"htu\":\"" + uri

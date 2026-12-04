@@ -74,4 +74,23 @@ class MemoryEncryptionCodecTest {
 
         assertThrows(IllegalStateException.class, () -> codec.decrypt(tampered));
     }
+
+    @Test
+    void handlesRawByteKeyConstructorsNullPlaintextAndCorruptedPayloads() {
+        byte[] validRawKey = new byte[32];
+        new SecureRandom().nextBytes(validRawKey);
+        MemoryEncryptionCodec rawCodec = new MemoryEncryptionCodec(validRawKey);
+        MemoryEncryptionCodec defaultCodec = new MemoryEncryptionCodec();
+
+        assertEquals("", rawCodec.decrypt(rawCodec.encrypt(null)));
+        assertEquals("ok", defaultCodec.decrypt(defaultCodec.encrypt("ok")));
+
+        assertThrows(IllegalArgumentException.class, () -> new MemoryEncryptionCodec((byte[]) null));
+        assertThrows(IllegalArgumentException.class, () -> new MemoryEncryptionCodec(new byte[16]));
+        assertThrows(IllegalArgumentException.class, () -> new MemoryEncryptionCodec("not!valid!base64"));
+
+        assertThrows(IllegalStateException.class, () -> rawCodec.decrypt(MemoryEncryptionCodec.PREFIX + "%%%"));
+        String tooShort = Base64.getEncoder().encodeToString(new byte[]{1, 2, 3});
+        assertThrows(IllegalStateException.class, () -> rawCodec.decrypt(MemoryEncryptionCodec.PREFIX + tooShort));
+    }
 }
