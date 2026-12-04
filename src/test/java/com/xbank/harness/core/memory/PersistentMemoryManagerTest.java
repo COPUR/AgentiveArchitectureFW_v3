@@ -123,4 +123,26 @@ class PersistentMemoryManagerTest {
 
         assertThrows(IllegalStateException.class, () -> memoryManager.loadContext("session-tamper"));
     }
+
+    @Test
+    void handlesMissingBlankAndLongSessionIdsAndAlternateConstructors() throws Exception {
+        Path memoryDir = Files.createTempDirectory("xbank-memory-edge-test-");
+        PersistentMemoryManager threeArg = new PersistentMemoryManager(
+                memoryDir, new PiiMaskerFilter(), new MemoryTrustScorer());
+        PersistentMemoryManager beanStyle = new PersistentMemoryManager(
+                new PiiMaskerFilter(), new MemoryTrustScorer(), new MemoryEncryptionCodec(""));
+        PersistentMemoryManager defaultMgr = new PersistentMemoryManager();
+
+        assertEquals("", threeArg.loadContext("never-saved"));
+        threeArg.saveContext("   ", "anonymous safe note");
+        assertEquals("anonymous safe note", threeArg.loadContext(null));
+
+        String longSession = "s".repeat(120);
+        threeArg.saveContext(longSession, "long session note");
+        assertEquals("long session note", threeArg.loadContext(longSession));
+
+        // Ensure bean/default constructors initialized cleanly
+        assertEquals("", beanStyle.loadContext("non-existent-bean-session-" + System.nanoTime()));
+        assertEquals("", defaultMgr.loadContext("non-existent-default-session-" + System.nanoTime()));
+    }
 }

@@ -100,4 +100,22 @@ class QualityGatesTest {
         assertEquals(25, result.traReport().riskScore());
         assertFalse(result.traReport().findings().isEmpty());
     }
+
+    @Test
+    void blocksBlankComplianceOutcomeAndHandlesDefaultConstructor() {
+        QualityGates defaultGates = new QualityGates();
+        QualityGates.GateEvaluation blankRes = defaultGates.evaluate(
+                " ",
+                "   ",
+                null,
+                null,
+                null,
+                0.0);
+
+        assertFalse(blankRes.passed());
+        assertEquals("BLOCKED", blankRes.status());
+        assertEquals("wf-unknown", blankRes.traReport().workflowId());
+        assertEquals(80, blankRes.traReport().riskScore());
+        assertTrue(blankRes.blockingReasons().stream().anyMatch(r -> r.contains("COMPLIANCE_OUTCOME_MISSING")));
+    }
 }

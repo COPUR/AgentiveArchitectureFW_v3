@@ -82,6 +82,23 @@ class AccountBalanceControllerTest {
                 .andExpect(jsonPath("$.status").value("UP"));
     }
 
+    @Test
+    void rejectsInvalidAccountIdAndDirectUnverifiedInvocation() throws Exception {
+        String badAccountId = "ab";
+        String uri = "http://localhost/api/v1/accounts/" + badAccountId + "/balance";
+
+        mockMvc.perform(get("/api/v1/accounts/{accountId}/balance", badAccountId)
+                        .header(CdeVerifier.HEADER_AUTHORIZATION, "Bearer " + buildBoundBearerJwt(VALID_CERT_SHA256))
+                        .header(CdeVerifier.HEADER_DPOP, buildDpopJwt("GET", uri))
+                        .header(CdeVerifier.HEADER_CLIENT_CERT_SHA256, VALID_CERT_SHA256))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_ACCOUNT_ID"));
+
+        AccountBalanceController directController = new AccountBalanceController(new CdeVerifier());
+        var unauth = directController.getBalance("acc-1234", null, null, null, null);
+        org.junit.jupiter.api.Assertions.assertEquals(401, unauth.getStatusCode().value());
+    }
+
     private String buildDpopJwt(String method, String uri) {
         String header = "{\"typ\":\"dpop+jwt\",\"alg\":\"PS256\"}";
         String payload = "{\"htm\":\"" + method + "\",\"htu\":\"" + uri
