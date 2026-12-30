@@ -35,6 +35,12 @@ llm:
     apiKey: ${LLM_PROVIDER_API_KEY:}
     model: ${LLM_PROVIDER_MODEL:gpt-4}
 
+governance:
+  operating-rules:
+    wip-limit: ${XBF_WIP_LIMIT:2}
+    restrict-final-columns: ${KANEO_RESTRICT_FINAL_COLUMNS:true}
+    protected-branches: ${XBF_PROTECTED_BRANCHES:main,master}
+
 ---
 spring:
   config:
