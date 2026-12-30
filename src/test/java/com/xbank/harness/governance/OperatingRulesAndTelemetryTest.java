@@ -166,18 +166,19 @@ class OperatingRulesAndTelemetryTest {
         assertEquals("REVIEW_EVIDENCE_INCOMPLETE", resPr.code());
 
         assertFalse(policy.moveToInReview("chief-xbf", "XBF-2", null).allowed());
+
+        // Mismatched cardKey and blank field fail closed
+        ReviewEvidence wrongCard = new ReviewEvidence(
+                "chief-xbf", "XBF-9", "In Progress -> In Review", "feat/xbf_2",
+                "https://github.com/COPUR/AgentiveArchitectureFW_v3/pull/18", "deadbeef1234", "GREEN");
+        assertFalse(wrongCard.isValidForCard("XBF-2"));
+        ReviewEvidence blankField = new ReviewEvidence("", "XBF-2", "t", "b", "u", "deadbeef", "GREEN");
+        assertFalse(blankField.isValidForCard("XBF-2"));
     }
 
     @Test
     void rule5ForbidsDirectPushToProtectedBranchesAndServiceDelegatesCleanly() {
-        OperatingRulesConfig cfg = new OperatingRulesConfig(
-                2,
-                true,
-                Set.of("main", "master"),
-                Set.of("Done"),
-                Set.of("ci-cd", "product-owner")
-        );
-        OperatingRulesService service = new OperatingRulesService(cfg);
+        OperatingRulesService service = new OperatingRulesService(2, true, "main, master");
 
         RuleEvaluationResult pushMain = service.validatePushTarget("main");
         assertFalse(pushMain.allowed());
@@ -186,6 +187,14 @@ class OperatingRulesAndTelemetryTest {
         RuleEvaluationResult pushFeat = service.validatePushTarget("feat/xbf_1-backlog");
         assertTrue(pushFeat.allowed());
         assertEquals("ALLOWED", pushFeat.code());
+
+        assertTrue(service.validateBranchAndPr("XBF-1", "feat/xbf_1-backlog", "feat(xbf-1): rules").allowed());
+        assertTrue(service.claimCard("chief-xbf", "XBF-1").allowed());
+        ReviewEvidence ev = new ReviewEvidence(
+                "chief-xbf", "XBF-1", "In Progress -> In Review", "feat/xbf_1-backlog",
+                "https://github.com/COPUR/AgentiveArchitectureFW_v3/pull/17", "a1b2c3d4e5f67890", "GREEN");
+        assertTrue(service.moveToInReview("chief-xbf", "XBF-1", ev).allowed());
+        assertTrue(service.moveToDone("ci-cd", "XBF-1").allowed());
 
         assertThrows(IllegalArgumentException.class, () ->
                 new OperatingRulesConfig(0, true, Set.of("main"), Set.of("Done"), Set.of("ci-cd")));
