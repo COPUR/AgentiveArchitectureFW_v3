@@ -177,6 +177,36 @@ class FlywayPgVectorAndTypedContractsTest {
         // RestEmbeddingAdapter fails closed when production embedding endpoint or key is missing
         RestEmbeddingAdapter unconfigured = new RestEmbeddingAdapter("", "", "text-embedding-3-small");
         assertThrows(IllegalStateException.class, () -> unconfigured.embed("query"));
+        assertThrows(IllegalArgumentException.class, () -> unconfigured.embed("   "));
+        assertThrows(IllegalArgumentException.class, () -> localAdapter.embed("  "));
+
+        // RestEmbeddingAdapter parses 1536-dim response from mocked RestClient and rejects malformed payloads
+        org.springframework.web.client.RestClient restClient = mock(org.springframework.web.client.RestClient.class);
+        org.springframework.web.client.RestClient.RequestBodyUriSpec uriSpec =
+                mock(org.springframework.web.client.RestClient.RequestBodyUriSpec.class);
+        org.springframework.web.client.RestClient.RequestBodySpec bodySpec =
+                mock(org.springframework.web.client.RestClient.RequestBodySpec.class);
+        org.springframework.web.client.RestClient.ResponseSpec responseSpec =
+                mock(org.springframework.web.client.RestClient.ResponseSpec.class);
+        when(restClient.post()).thenReturn(uriSpec);
+        when(uriSpec.uri(anyString())).thenReturn(bodySpec);
+        when(bodySpec.header(anyString(), anyString())).thenReturn(bodySpec);
+        when(bodySpec.contentType(org.springframework.http.MediaType.APPLICATION_JSON)).thenReturn(bodySpec);
+        when(bodySpec.body(org.mockito.ArgumentMatchers.any(Object.class))).thenReturn(bodySpec);
+        when(bodySpec.retrieve()).thenReturn(responseSpec);
+
+        List<Double> dims = java.util.Collections.nCopies(EmbeddingVector.EXPECTED_DIMENSIONS, 0.05d);
+        when(responseSpec.body(java.util.Map.class))
+                .thenReturn(java.util.Map.of("data", List.of(java.util.Map.of("embedding", dims))))
+                .thenReturn(java.util.Map.of())
+                .thenReturn(java.util.Map.of("data", List.of(java.util.Map.of("missing", "x"))));
+
+        RestEmbeddingAdapter configured = new RestEmbeddingAdapter(
+                "https://embeddings.internal/v1/", "secret-token", "text-embedding-3-small", restClient);
+        EmbeddingVector remoteVec = configured.embed("CBUAE circular 3/2025");
+        assertEquals(EmbeddingVector.EXPECTED_DIMENSIONS, remoteVec.dimensions());
+        assertThrows(IllegalStateException.class, () -> configured.embed("empty"));
+        assertThrows(IllegalStateException.class, () -> configured.embed("malformed"));
     }
 
     @Test
@@ -244,7 +274,7 @@ class FlywayPgVectorAndTypedContractsTest {
         assertTrue(ok.valid(), "Expected valid bundle: " + ok.errors());
         assertTrue(ok.errors().isEmpty());
 
-        // Negative cases: cross-DB FK on CDE table + wrong pgvector dim + blank RTM link fail closed
+        // Negative cases: cross-DB FK on CDE table, wrong pgvector dim, null/invalid contracts, mismatched RTM refs
         LldSchemaContract badLld = new LldSchemaContract(
                 "LLD-BAD-01",
                 "card-cde-service",
@@ -258,6 +288,19 @@ class FlywayPgVectorAndTypedContractsTest {
         assertFalse(badResult.valid());
         assertTrue(badResult.errors().stream().anyMatch(e -> e.contains("cross-database")));
         assertTrue(badResult.errors().stream().anyMatch(e -> e.contains("1536")));
+
+        assertFalse(validator.validateArtifactBundle(null, null, null, null, null, null).valid());
+        assertFalse(validator.validatePrdTask(new PrdTaskContract("", "", "", "", null, List.of(), "P9")).valid());
+        assertFalse(validator.validateBianMapping(new BianMappingContract("", null, "", "", false)).valid());
+        assertFalse(validator.validateLldSchema(new LldSchemaContract("", "", "", "bad", List.of(), List.of(), null)).valid());
+        assertFalse(validator.validateComplianceDecision(new ComplianceDecision("", ComplianceVerdict.HARD_STOP_CDE_VIOLATION, List.of(), List.of(), false)).valid());
+        assertFalse(validator.validateComplianceDecision(new ComplianceDecision("D1", null, List.of(), List.of(), false)).valid());
+        assertFalse(validator.validateTraReport(TraReport.builder().traId("T1").workflowId("W1").framework("F").verdict("PASS").riskScore(0).debtIndex(0).build()).valid());
+        assertFalse(validator.validateRtmEntry(new RtmEntryContract("", "", null, "", "", "", "UNKNOWN")).valid());
+        assertFalse(validator.validateArtifactBundle(
+                prd, bian, lld, passDecision, tra,
+                new RtmEntryContract("R2", "REQ-OF-01", BianServiceDomain.REGULATORY_COMPLIANCE, "OTHER-LLD", "OTHER-TRA", "Test", "VERIFIED")
+        ).valid());
     }
 
     @Test
