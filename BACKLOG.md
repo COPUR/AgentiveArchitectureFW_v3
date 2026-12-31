@@ -113,3 +113,14 @@
 - **`EAF-US-024`** *(Priority: P3 | Status: `DONE` | Domain: Governance)*  
   **Automate CI checks for Markdown relative links, PlantUML SVG/PNG synchronization, and anonymized DORA/token telemetry.**  
   *Acceptance Criteria:* `.github/workflows/ci.yml` runs `scripts/ci-governance-checks.py` (`--check-markdown`, `--check-puml-sync`, `--emit-telemetry-check`), `scripts/validate-diagrams.sh`, and `CiGovernanceArtifactValidator` (`CiGovernanceArtifactValidatorTest`), failing closed on any broken `.md` link, out-of-sync `.puml` render (`x_bank-core/puml-sync.sha256`), or unmasked telemetry PII.
+- **`EAF-US-026`** *(Priority: P0 | Status: `DONE` | Domain: Governance / Agent Orchestration)*  
+  **Enforce runtime `ContextProfile` and `ContextEvidencePack` gates (`ECA-E2E-001`..`ECA-E2E-005`) and reconcile GitHub issue #1 (`GH#1`).**  
+  *Acceptance Criteria:* `EnterpriseContextGateService` and `AgentHarness.executeGovernedTask` assemble bounded `ContextProfile` records, block denied/prompt-injected/expired/unapproved-HITL context fail-closed before prompt assembly, tool execution, or memory write, enforce complete `ContextEvidencePack` attachment on material `HLD`/`LLD`/`DEVSECOPS`/`DATA`/`SRE`/`CAB`/`RELEASE` artifacts, and `EcaIssueReconciler` produces a deterministic read-only Product Owner closure proposal for `GH#1` alongside `EAF-US-010` and `EAF-US-018` with zero direct GitHub writes (`RuntimeContextGatesAndIssue1ReconciliationTest`).
+
+---
+
+## GitHub Issue Reconciliation Ledger (Read-Only Product Owner Proposals)
+
+| Source Issue | Related Stories | Verification Suite & Gherkin | Verdict (0 GitHub Writes) |
+| :--- | :--- | :--- | :--- |
+| `GH#1` (`[P0][ECA] Enforce runtime ContextProfile and ContextEvidencePack gates`) | `EAF-US-010` (`DONE`), `EAF-US-018` (`DONE`), `EAF-US-026` (`DONE`) | [`features/backlog/xbf_19.feature`](features/backlog/xbf_19.feature), [`RuntimeContextGatesAndIssue1ReconciliationTest.java`](src/test/java/com/xbank/harness/context/RuntimeContextGatesAndIssue1ReconciliationTest.java) (`ECA-E2E-001`..`ECA-E2E-005`) | `RECOMMEND_CLOSE_TO_PO` — All runtime `ContextProfile`, HITL, and `ContextEvidencePack` gates are enforced and verified in CI; Product Owner may close GitHub issue #1 with linked evidence. |
