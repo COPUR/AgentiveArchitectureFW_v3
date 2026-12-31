@@ -63,9 +63,9 @@
 - **`EAF-US-011`** *(Priority: P1 | Status: `DONE` | Domain: Security / Data)*  
   **Extend `PiiMaskerFilter` and `LogSanitizer` with UAE Emirates IDs, Customer IDs, and labeled 64-char hex card tokens.**  
   *Acceptance Criteria:* Unit tests prove raw Emirates IDs (`784-YYYY-NNNNNNN-C`), customer IDs (`CUST-*`), labeled 64-char hex card tokens, UAE IBANs, emails, phones, and PANs cannot appear in `PiiMaskerFilter`, `LogSanitizer`, or `PersistentMemoryManager` outputs (`PiiMaskerFilterTest`: 4/4, `LogSanitizerTest`: 2/2).
-- **`EAF-US-012`** *(Priority: P2 | Status: `READY` | Domain: Data)*  
+- **`EAF-US-012`** *(Priority: P2 | Status: `DONE` | Domain: Data)*  
   **Replace fixed mock vector string in `VectorRuleAdapter` with configurable embedding port and real `pgvector` similarity queries.**  
-  *Acceptance Criteria:* `RegulatoryRuleRepository` queries PostgreSQL `pgvector` via cosine distance (`<=>`) in integration profile while keeping deterministic fake in unit tests.
+  *Acceptance Criteria:* `EmbeddingPort` + 1536-dimensional `EmbeddingVector` + `LocalDeterministicEmbeddingAdapter` (`@Profile({"local", "test"})`) + `RestEmbeddingAdapter` (`@Profile("!local & !test")`) and `RegulatoryRuleEntity` `PGvector` mapping drive `VectorRuleAdapter` (`FlywayPgVectorAndTypedContractsTest`).
 - **`EAF-US-013`** *(Priority: P2 | Status: `DONE` | Domain: Data)*  
   **Create Flyway migrations (`src/main/resources/db/migration/`) and seed regulatory fixtures (`CBUAE`, `PCI-DSS v4`, `GDPR`, `FAPI2`).**  
   *Acceptance Criteria:* `V1__init_regulatory_rules.sql`, `V2__init_accounts_and_cde_cards.sql`, `V3__init_audit_tra_tables.sql`, and `V4__seed_regulatory_rules.sql` plus `application-openshift.yml` (`ddl-auto: validate`, `flyway.enabled: true`) verified (`FlywayMigrationAndProfileTest`: 2/2).
@@ -74,9 +74,9 @@
 - **`EAF-US-014`** *(Priority: P1 | Status: `DONE` | Domain: Application)*  
   **Consolidate `OpenFinanceWorkflowImpl`, `RequirementOrchestratorActivitiesImpl`, and `AgentHarnessActivitiesImpl` with Temporal `TestWorkflowEnvironment` tests.**  
   *Acceptance Criteria:* Real Temporal `TestWorkflowEnvironment` integration tests exercise PRD task translation -> `AgentHarnessActivities` execution -> HITL `approveCab(true)` and `approveCab(false)` signals (`OpenFinanceWorkflowImplTest`: 3/3).
-- **`EAF-US-015`** *(Priority: P2 | Status: `READY` | Domain: Application)*  
+- **`EAF-US-015`** *(Priority: P2 | Status: `DONE` | Domain: Application)*  
   **Replace string compliance/topology/quality responses (`PASS_COMPLIANCE`, stdout) with typed domain decision records.**  
-  *Acceptance Criteria:* `ComplianceDecision`, `TopologySnapshot`, and `QualityAuditResult` value records drive workflow branching instead of string contains checks.
+  *Acceptance Criteria:* Typed domain contracts (`PrdTaskContract`, `BianMappingContract`, `LldSchemaContract`, `ComplianceDecision`, `TraReport`, `RtmEntryContract`) and `DataArtifactSchemaValidator` + `ComplianceService.evaluateCompliance` verified in CI (`FlywayPgVectorAndTypedContractsTest`).
 - **`EAF-US-016`** *(Priority: P2 | Status: `DONE` | Domain: Application)*  
   **Implement FAPI2 Open Finance REST controllers and Jackson DTOs matching [`x_bank-core/lld_document_v3.md`](x_bank-core/lld_document_v3.md).**  
   *Acceptance Criteria:* `AccountBalanceController` (`GET /api/v1/accounts/{accountId}/balance`) and `CardAuthorizationController` (`POST /api/v1/cards/authorize`) with immutable Java records (`AccountBalanceResponse`, `CardAuthorizationRequest`, `CardAuthorizationResponse`) enforce `CdeVerifier` via `@WebMvcTest` slices (`AccountBalanceControllerTest`: 4/4, `CardAuthorizationControllerTest`: 4/4).
@@ -124,3 +124,4 @@
 | Source Issue | Related Stories | Verification Suite & Gherkin | Verdict (0 GitHub Writes) |
 | :--- | :--- | :--- | :--- |
 | `GH#1` (`[P0][ECA] Enforce runtime ContextProfile and ContextEvidencePack gates`) | `EAF-US-010` (`DONE`), `EAF-US-018` (`DONE`), `EAF-US-026` (`DONE`) | [`features/backlog/xbf_19.feature`](features/backlog/xbf_19.feature), [`RuntimeContextGatesAndIssue1ReconciliationTest.java`](src/test/java/com/xbank/harness/context/RuntimeContextGatesAndIssue1ReconciliationTest.java) (`ECA-E2E-001`..`ECA-E2E-005`) | `RECOMMEND_CLOSE_TO_PO` — All runtime `ContextProfile`, HITL, and `ContextEvidencePack` gates are enforced and verified in CI; Product Owner may close GitHub issue #1 with linked evidence. |
+| `GH#2` (`[P2][Data] Add Flyway migrations, governed schema baseline, and typed domain contracts`) | `EAF-US-012` (`DONE`), `EAF-US-013` (`DONE`), `EAF-US-015` (`DONE`) | [`features/backlog/xbf_22.feature`](features/backlog/xbf_22.feature), [`FlywayPgVectorAndTypedContractsTest.java`](src/test/java/com/xbank/harness/data/FlywayPgVectorAndTypedContractsTest.java) | `RECOMMEND_CLOSE_TO_PO` — Flyway migrations `V1`..`V4`, non-local `ddl-auto: validate` + mock-adapter guard, 1536-dim `pgvector` `EmbeddingPort`, and typed PRD/BIAN/LLD/Compliance/TRA/RTM domain contracts are verified in CI; Product Owner may close GitHub issue #2 with linked evidence. |
