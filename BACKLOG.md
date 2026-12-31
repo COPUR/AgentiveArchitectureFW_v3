@@ -94,9 +94,9 @@
 - **`EAF-US-020`** *(Priority: P2 | Status: `DONE` | Domain: Technology)*  
   **Add `Dockerfile` and multi-profile Spring configuration (`local`, `test`, `openshift`) matching [`compose.yaml`](compose.yaml).**  
   *Acceptance Criteria:* Multi-stage non-root `Dockerfile` (UID `10001`, Java 21 bytecode / JDK 26 runtime compatible) and `application-openshift.yml` aligned with `01-deployment.yaml`.
-- **`EAF-US-025`** *(Priority: P2 | Status: `READY` | Domain: Technology)*  
-  **Upgrade `spring-boot-starter-parent` from `3.2.3` to `4.1.x` (Spring Framework 7) for native `--release 26` classfiles.**  
-  *Acceptance Criteria:* Native Java 26 bytecode compiles and passes Spring component scanning and `spring-boot:repackage` cleanly without ASM version errors.
+- **`EAF-US-025`** *(Priority: P2 | Status: `DONE` | Domain: Technology)*  
+  **Upgrade `spring-boot-starter-parent` from `3.2.3` to `4.1.4` (Spring Framework 7) for native Java 25 LTS (`--release 25`, Temurin 25) classfiles.**  
+  *Acceptance Criteria:* Native Java 25 bytecode (major version 69) compiles and passes Spring component scanning, full JUnit/ArchUnit/@WebMvcTest suites, JaCoCo >= 85% check, and `spring-boot:repackage` cleanly without ASM version errors (`SpringBoot4Java25UpgradeTest`).
 
 ### Phase E & F: Opportunities, Solutions & Migration Planning (`EAF-EPIC-07`)
 - **`EAF-US-021`** *(Priority: P2 | Status: `READY` | Domain: Migration)*  
