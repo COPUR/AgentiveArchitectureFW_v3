@@ -40,6 +40,11 @@ governance:
     wip-limit: ${XBF_WIP_LIMIT:2}
     restrict-final-columns: ${KANEO_RESTRICT_FINAL_COLUMNS:true}
     protected-branches: ${XBF_PROTECTED_BRANCHES:main,master}
+  local-env:
+    storage-dir: ${XBANK_LOCAL_ENV_STORAGE_DIR:target/local-env-inventory}
+    default-scope: ${XBANK_LOCAL_ENV_DEFAULT_SCOPE:all}
+    require-healthy-kaneo: ${XBANK_LOCAL_ENV_REQUIRE_HEALTHY_KANEO:true}
+    max-docker-req-commands: ${XBANK_LOCAL_ENV_MAX_DOCKER_REQ_COMMANDS:5}
   eca:
     minimum-trust-score: ${XBANK_ECA_MIN_TRUST_SCORE:0.75}
     approved-sources: ${XBANK_ECA_APPROVED_SOURCES:jira,confluence,alfabet,jama,cmdb,git}
