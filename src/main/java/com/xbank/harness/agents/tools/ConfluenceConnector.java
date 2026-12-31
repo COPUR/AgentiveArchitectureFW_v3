@@ -2,10 +2,24 @@ package com.xbank.harness.agents.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.xbank.harness.core.harness.ToolDefinition;
+import com.xbank.harness.integration.adapter.out.mock.LocalMockDocumentationAdapter;
+import com.xbank.harness.integration.application.port.out.DocumentationPort;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ConfluenceConnector implements ToolDefinition {
+
+    private final DocumentationPort documentationPort;
+
+    public ConfluenceConnector() {
+        this(new LocalMockDocumentationAdapter());
+    }
+
+    @Autowired
+    public ConfluenceConnector(DocumentationPort documentationPort) {
+        this.documentationPort = documentationPort;
+    }
 
     @Override
     public String getName() {
@@ -33,8 +47,9 @@ public class ConfluenceConnector implements ToolDefinition {
 
     @Override
     public String execute(JsonNode input) {
-        String pageTitle = input.get("pageTitle").asText();
-        // Mocked response for now
-        return "CONFLUENCE_DATA_FOR_" + pageTitle.replace(" ", "_").toUpperCase() + ": Architecture Document details.";
+        if (input == null || !input.hasNonNull("pageTitle")) {
+            throw new IllegalArgumentException("ConfluenceConnector requires a non-null 'pageTitle' field");
+        }
+        return documentationPort.searchDocumentation(input.get("pageTitle").asText());
     }
 }

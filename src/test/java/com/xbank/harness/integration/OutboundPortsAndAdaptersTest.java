@@ -179,11 +179,16 @@ class OutboundPortsAndAdaptersTest {
         assertThrows(IllegalArgumentException.class, () -> new AlfabetClient(cmdbMock).execute(mapper.createObjectNode()));
         assertThrows(IllegalArgumentException.class, () -> new JamaTraceabilityConnector(jamaMock).execute(mapper.createObjectNode()));
 
-        // REST adapters fail closed when baseUrl is missing in non-local profile
+        // REST adapters fail closed when baseUrl is missing in non-local profile (both Spring & RestTemplate ctors)
         RestTemplate rt = new RestTemplate();
         assertThrows(IllegalStateException.class, () -> new RestIssueTrackerAdapter(rt, "", "tok").createTicket("t", "d"));
         assertThrows(IllegalStateException.class, () -> new RestDocumentationAdapter(rt, " ", "tok").searchDocumentation("p"));
         assertThrows(IllegalStateException.class, () -> new RestCmdbAdapter(rt, "", "tok").queryTopology("dom"));
         assertThrows(IllegalStateException.class, () -> new RestTraceabilityAdapter(rt, "", "tok").linkRequirementTrace("r", "a"));
+        assertThrows(IllegalStateException.class, () -> new RestIssueTrackerAdapter("", "").createTicket("t", "d"));
+        assertThrows(IllegalStateException.class, () -> new RestDocumentationAdapter("", "").searchDocumentation("p"));
+        assertThrows(IllegalStateException.class, () -> new RestCmdbAdapter("", "").queryTopology("dom"));
+        assertThrows(IllegalStateException.class, () -> new RestTraceabilityAdapter("", "").linkRequirementTrace("r", "a"));
+        assertThrows(IllegalArgumentException.class, () -> new RestIssueTrackerAdapter(rt, "https://jira.example.internal/", "").createTicket(" ", "d"));
     }
 }

@@ -49,9 +49,9 @@
 - **`EAF-US-007`** *(Priority: P2 | Status: `READY` | Domain: Business)*  
   **Align `IngestionService` BIAN domain classifier with Consumer Account and Card Authorization service domains.**  
   *Acceptance Criteria:* Typed BIAN domain enum replaces substring matching; unit tests validate BIAN mappings for Account Balance, Card Auth, and Open Finance Consent flows.
-- **`EAF-US-008`** *(Priority: P2 | Status: `READY` | Domain: Business / Application)*  
+- **`EAF-US-008`** *(Priority: P2 | Status: `DONE` | Domain: Business / Application)*  
   **Define hexagonal outbound ports for `JiraConnector`, `ConfluenceConnector`, `AlfabetClient`, and Jama traceability.**  
-  *Acceptance Criteria:* Outbound connectors sit behind domain ports (`IssueTrackerPort`, `DocumentationPort`, `CmdbPort`) with `local` profile mock adapters and non-local REST adapters.
+  *Acceptance Criteria:* Outbound connectors sit behind domain ports (`IssueTrackerPort`, `DocumentationPort`, `CmdbPort`, `TraceabilityPort`) with `local`/`test` profile mock adapters and non-local REST adapters (`OutboundPortsAndAdaptersTest`).
 - **`EAF-US-009`** *(Priority: P1 | Status: `DONE` | Domain: Governance)*  
   **Fix Markdown table formatting in Strategic Decision Helper (`8.4.3`) in `8_togaf_agile_radar_and_enterprise_governance_v3.md`.**  
   *Acceptance Criteria:* Build-vs-Buy weighted matrix renders as a valid GitHub-flavored Markdown table.
