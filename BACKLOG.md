@@ -110,6 +110,6 @@
 - **`EAF-US-023`** *(Priority: P3 | Status: `DONE` | Domain: Governance)*  
   **Implement `QualityGates`, `TriangleValidator`, `DebtCalculator`, and deterministic `TraReport` JSON artifact generation.**  
   *Acceptance Criteria:* Blocking compliance & RTM drift gate (`QualityGates`), Technical Debt Index `sum(complexity * riskWeight)` (`DebtCalculator`), and structured `TraReport` (`TRA-PCI-*` / `TRA-CBUAE-*`) verified (`QualityGatesTest`: 4/4, `DebtCalculatorTest`: 4/4, `TriangleValidatorTest`: 3/3).
-- **`EAF-US-024`** *(Priority: P3 | Status: `READY` | Domain: Governance)*  
+- **`EAF-US-024`** *(Priority: P3 | Status: `DONE` | Domain: Governance)*  
   **Automate CI checks for Markdown relative links, PlantUML SVG/PNG synchronization, and anonymized DORA/token telemetry.**  
-  *Acceptance Criteria:* `.github/workflows/ci.yml` fails if any `.md` link is broken or `.puml` renders are out of sync.
+  *Acceptance Criteria:* `.github/workflows/ci.yml` runs `scripts/ci-governance-checks.py` (`--check-markdown`, `--check-puml-sync`, `--emit-telemetry-check`), `scripts/validate-diagrams.sh`, and `CiGovernanceArtifactValidator` (`CiGovernanceArtifactValidatorTest`), failing closed on any broken `.md` link, out-of-sync `.puml` render (`x_bank-core/puml-sync.sha256`), or unmasked telemetry PII.
