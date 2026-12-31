@@ -80,9 +80,9 @@
 - **`EAF-US-016`** *(Priority: P2 | Status: `DONE` | Domain: Application)*  
   **Implement FAPI2 Open Finance REST controllers and Jackson DTOs matching [`x_bank-core/lld_document_v3.md`](x_bank-core/lld_document_v3.md).**  
   *Acceptance Criteria:* `AccountBalanceController` (`GET /api/v1/accounts/{accountId}/balance`) and `CardAuthorizationController` (`POST /api/v1/cards/authorize`) with immutable Java records (`AccountBalanceResponse`, `CardAuthorizationRequest`, `CardAuthorizationResponse`) enforce `CdeVerifier` via `@WebMvcTest` slices (`AccountBalanceControllerTest`: 4/4, `CardAuthorizationControllerTest`: 4/4).
-- **`EAF-US-017`** *(Priority: P2 | Status: `READY` | Domain: Application)*  
+- **`EAF-US-017`** *(Priority: P2 | Status: `DONE` | Domain: Application)*  
   **Externalize `AgentConfiguration` (system prompts, allowed tools, permissions) out of hardcoded `OpenFinanceWorkflowImpl` fields.**  
-  *Acceptance Criteria:* Agent configs load from YAML/ConfigMap properties keyed by agent ID and task type.
+  *Acceptance Criteria:* Agent configs load from YAML/ConfigMap properties keyed by agent ID and task type (`application.yml`, `infrastructure/k8s/01a-agent-configmap.yaml`, `AgentConfigurationProperties`, `ConfigurationManager`, and `AgentHarnessActivities.resolveAgentConfiguration` verified by `ExternalizedAgentConfigurationTest`).
 
 ### Phase D: Technology Architecture (`EAF-EPIC-06`)
 - **`EAF-US-018`** *(Priority: P0 | Status: `DONE` | Domain: Technology / Security)*  

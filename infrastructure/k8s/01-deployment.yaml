@@ -38,6 +38,8 @@ spec:
         env:
         - name: SPRING_PROFILES_ACTIVE
           value: "openshift"
+        - name: SPRING_CONFIG_ADDITIONAL_LOCATION
+          value: "optional:file:/etc/xbank/agents/"
         - name: TEMPORAL_HOST
           value: "temporal-frontend.temporal.svc.cluster.local"
         - name: XBANK_DB_USERNAME
@@ -89,3 +91,11 @@ spec:
           capabilities:
             drop:
               - ALL
+        volumeMounts:
+        - name: agent-profiles-config
+          mountPath: /etc/xbank/agents
+          readOnly: true
+      volumes:
+      - name: agent-profiles-config
+        configMap:
+          name: xbank-agent-profiles

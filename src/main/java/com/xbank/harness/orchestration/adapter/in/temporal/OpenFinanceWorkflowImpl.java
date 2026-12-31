@@ -48,12 +48,8 @@ public class OpenFinanceWorkflowImpl implements OpenFinanceWorkflow {
             // Generate a session ID for memory scoping
             var sessionId = Workflow.getInfo().getWorkflowId() + "-" + task.getTaskId();
             
-            // Hot-Swappable Logic: Config defined at API level (mocked here for demonstration)
-            var config = new com.xbank.harness.core.config.AgentConfiguration();
-            config.setAgentId("open-finance-agent-1");
-            config.setSystemPrompt("You are an autonomous agent responsible for orchestrating Open Finance tasks.");
-            config.setEnabledTools(java.util.Arrays.asList("query_alfabet_cmdb", "create_jira_ticket"));
-            config.setPermissions(java.util.Arrays.asList("READ_CMDB", "WRITE_JIRA"));
+            // Externalized YAML/ConfigMap AgentConfiguration keyed by agent ID and task type (EAF-US-017)
+            var config = harnessActivities.resolveAgentConfiguration(task.getAgentId(), task.getTaskType());
             
             // Reset state for each isolated task iteration
             isCabApproved = false;
