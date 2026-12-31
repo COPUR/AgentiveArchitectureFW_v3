@@ -36,7 +36,7 @@ public class PomRemediator {
                 String dep = "        <dependency>\n" +
                              "            <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>\n" +
                              "            <artifactId>owasp-java-html-sanitizer</artifactId>\n" +
-                             "            <version>20240325.1</version>\n" +
+                             "            <version>20260101.1</version>\n" +
                              "        </dependency>";
                 lines.add(dependenciesEndLine, dep);
                 Files.write(path, lines);
