@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xbank-agent-profiles
+  namespace: xbank-agentive
+  labels:
+    app: xbank-harness
+data:
+  application-agents.yml: |
+    agents:
+      default-agent-id: open-finance-agent-1
+      default-task-type: default
+      profiles:
+        open-finance-agent-1:
+          default:
+            system-prompt: "You are an autonomous agent responsible for orchestrating Open Finance tasks. Use tools as needed."
+            enabled-tools:
+              - query_alfabet_cmdb
+              - create_jira_ticket
+            permissions:
+              - READ_CMDB
+              - WRITE_JIRA
+          compliance-review:
+            system-prompt: "You are a regulatory compliance architect validating CBUAE, PCI-DSS v4, and FAPI2 controls."
+            enabled-tools:
+              - search_vector_database
+              - query_alfabet_cmdb
+            permissions:
+              - READ_RULES
+              - READ_CMDB
+          cde-deployment:
+            system-prompt: "You are a DevSecOps architect enforcing PCI-DSS v4 CDE isolation and CAB approval."
+            enabled-tools:
+              - query_alfabet_cmdb
+              - create_jira_ticket
+            permissions:
+              - READ_CMDB
+              - WRITE_JIRA
+              - REQUEST_CAB

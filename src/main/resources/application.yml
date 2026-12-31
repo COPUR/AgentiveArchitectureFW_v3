@@ -45,6 +45,37 @@ governance:
     approved-sources: ${XBANK_ECA_APPROVED_SOURCES:jira,confluence,alfabet,jama,cmdb,git}
     enforce-evidence-pack: ${XBANK_ECA_ENFORCE_EVIDENCE_PACK:true}
 
+agents:
+  default-agent-id: ${XBANK_DEFAULT_AGENT_ID:open-finance-agent-1}
+  default-task-type: ${XBANK_DEFAULT_TASK_TYPE:default}
+  profiles:
+    open-finance-agent-1:
+      default:
+        system-prompt: "You are an autonomous agent responsible for orchestrating Open Finance tasks. Use tools as needed."
+        enabled-tools:
+          - query_alfabet_cmdb
+          - create_jira_ticket
+        permissions:
+          - READ_CMDB
+          - WRITE_JIRA
+      compliance-review:
+        system-prompt: "You are a regulatory compliance architect validating CBUAE, PCI-DSS v4, and FAPI2 controls."
+        enabled-tools:
+          - search_vector_database
+          - query_alfabet_cmdb
+        permissions:
+          - READ_RULES
+          - READ_CMDB
+      cde-deployment:
+        system-prompt: "You are a DevSecOps architect enforcing PCI-DSS v4 CDE isolation and CAB approval."
+        enabled-tools:
+          - query_alfabet_cmdb
+          - create_jira_ticket
+        permissions:
+          - READ_CMDB
+          - WRITE_JIRA
+          - REQUEST_CAB
+
 integration:
   jira:
     base-url: ${XBANK_JIRA_BASE_URL:}

@@ -7,6 +7,8 @@ public class TaskDTO implements Serializable {
     private String description;
     private String status;
     private String relatedPrd;
+    private String agentId;
+    private String taskType;
 
     public TaskDTO() {}
 
@@ -28,4 +30,10 @@ public class TaskDTO implements Serializable {
 
     public String getRelatedPrd() { return relatedPrd; }
     public void setRelatedPrd(String relatedPrd) { this.relatedPrd = relatedPrd; }
+
+    public String getAgentId() { return agentId; }
+    public void setAgentId(String agentId) { this.agentId = agentId; }
+
+    public String getTaskType() { return taskType; }
+    public void setTaskType(String taskType) { this.taskType = taskType; }
 }
