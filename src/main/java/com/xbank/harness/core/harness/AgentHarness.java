@@ -1,11 +1,16 @@
 package com.xbank.harness.core.harness;
 
+import com.xbank.harness.context.application.port.out.ContextRuntimeGatePort;
+import com.xbank.harness.context.domain.ContextAccessDeniedException;
+import com.xbank.harness.context.domain.ContextProfile;
 import com.xbank.harness.core.config.AgentConfiguration;
 import com.xbank.harness.core.memory.MemoryManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -21,13 +26,51 @@ public class AgentHarness {
     private final Map<String, ToolDefinition> toolsByName;
     private final List<ToolDefinition> allTools;
     private final MemoryManager memoryManager;
+    private final ContextRuntimeGatePort contextRuntimeGate;
 
-    public AgentHarness(LlmProvider llmProvider, List<ToolDefinition> tools, List<HarnessLifecycleHooks> lifecycleHooks, MemoryManager memoryManager) {
+    @Autowired
+    public AgentHarness(
+            LlmProvider llmProvider,
+            List<ToolDefinition> tools,
+            List<HarnessLifecycleHooks> lifecycleHooks,
+            MemoryManager memoryManager,
+            ContextRuntimeGatePort contextRuntimeGate
+    ) {
         this.llmProvider = llmProvider;
         this.allTools = tools;
         this.toolsByName = tools.stream().collect(Collectors.toMap(ToolDefinition::getName, Function.identity()));
         this.lifecycleHooks = lifecycleHooks;
         this.memoryManager = memoryManager;
+        this.contextRuntimeGate = contextRuntimeGate;
+    }
+
+    public AgentHarness(
+            LlmProvider llmProvider,
+            List<ToolDefinition> tools,
+            List<HarnessLifecycleHooks> lifecycleHooks,
+            MemoryManager memoryManager
+    ) {
+        this(llmProvider, tools, lifecycleHooks, memoryManager, null);
+    }
+
+    /**
+     * Executes a production-bound governed task enforcing pre-prompt, pre-tool, and pre-memory
+     * {@link ContextProfile} gates (ECA-E2E-001..005).
+     */
+    public String executeGovernedTask(
+            String sessionId,
+            AgentConfiguration config,
+            String taskDescription,
+            ContextProfile contextProfile
+    ) {
+        if (contextRuntimeGate == null) {
+            throw new ContextAccessDeniedException(
+                    "CONTEXT_GATE_UNCONFIGURED",
+                    "ContextRuntimeGatePort is required for governed task execution.");
+        }
+        String agentId = config == null ? "" : config.getAgentId();
+        contextRuntimeGate.enforceBeforeHarnessExecution(contextProfile, agentId);
+        return executeInternal(sessionId, config, taskDescription, contextProfile);
     }
 
     /**
@@ -35,13 +78,26 @@ public class AgentHarness {
      * The model interprets instructions and determines the sequence of actions.
      */
     public String executeTask(String sessionId, AgentConfiguration config, String taskDescription) {
+        return executeInternal(sessionId, config, taskDescription, null);
+    }
+
+    private String executeInternal(
+            String sessionId,
+            AgentConfiguration config,
+            String taskDescription,
+            ContextProfile contextProfile
+    ) {
         // 1. Cross-Session Memory Management
         String previousContext = memoryManager.loadContext(sessionId);
         String currentContext = previousContext.isEmpty() ? taskDescription : previousContext + "\nNew Task: " + taskDescription;
         
-        // 2. Configuration-Driven Tool Scoping
+        // 2. Configuration + ContextContract-Driven Tool Scoping
+        Set<String> contractTools = contextProfile != null
+                ? contextProfile.contract().allowedTools()
+                : null;
         List<ToolDefinition> enabledTools = allTools.stream()
                 .filter(t -> config.getEnabledTools().contains(t.getName()))
+                .filter(t -> contractTools == null || contractTools.contains(t.getName()))
                 .collect(Collectors.toList());
 
         int maxIterations = 10;
@@ -62,6 +118,9 @@ public class AgentHarness {
                 currentContext += "\nSystem Error: Tool " + response.toolName + " not found or not enabled.";
                 currentIteration++;
                 continue;
+            }
+            if (contextProfile != null && contextRuntimeGate != null) {
+                contextRuntimeGate.enforceToolCallAllowed(contextProfile, config.getAgentId(), tool.getName());
             }
             
             // Lifecycle Hook: Before Tool Call

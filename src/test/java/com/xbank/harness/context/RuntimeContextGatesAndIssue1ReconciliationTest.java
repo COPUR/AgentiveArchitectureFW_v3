@@ -379,6 +379,121 @@ class RuntimeContextGatesAndIssue1ReconciliationTest {
         assertNotNull(incomplete.proposedFollowUpCard());
     }
 
+    @Test
+    void domainGuardrailsRejectInvalidInputsAndCoverContractAndProfileEdgeBranches(@TempDir Path tempDir) throws Exception {
+        // TrustScore guardrails
+        assertThrows(IllegalArgumentException.class, () -> new TrustScore(-0.1, "bad"));
+        assertThrows(IllegalArgumentException.class, () -> new TrustScore(1.1, "bad"));
+        assertThrows(IllegalArgumentException.class, () -> new TrustScore(0.5, "  "));
+        TrustScore ts = new TrustScore(0.8, "ok");
+        assertThrows(IllegalArgumentException.class, () -> ts.meets(null));
+
+        // ArtifactCompletionResult guardrails
+        assertThrows(IllegalArgumentException.class,
+                () -> new ArtifactCompletionResult(false, "", "ART-1", MaterialArtifactType.HLD, "d"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ArtifactCompletionResult(false, "CODE", " ", MaterialArtifactType.HLD, "d"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ArtifactCompletionResult(false, "CODE", "ART-1", null, null));
+
+        // ContextAccessDeniedException guardrail
+        assertThrows(IllegalArgumentException.class, () -> new ContextAccessDeniedException(" ", "msg"));
+
+        // AssembleContextProfileCommand guardrails
+        assertThrows(IllegalArgumentException.class,
+                () -> new AssembleContextProfileCommand(" ", "intent", "SCOPE", "corr", List.of()));
+        ContextRequirement validReq = requirement(
+                "REQ-EDGE-01", "edge-intent", ContextDomain.BUSINESS,
+                "confluence", NOW.minusSeconds(30), Duration.ofHours(2),
+                ContextClassification.INTERNAL, 0.90, "Edge test", false, Set.of("tool_a"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new AssembleContextProfileCommand("P1", "edge-intent", "SCOPE", "corr", List.of()));
+
+        // ContextContract decide branches (intent mismatch, domain mismatch, source mismatch, classification mismatch)
+        var contract = new com.xbank.harness.context.domain.ContextContract(
+                "C1",
+                "edge-intent",
+                Set.of(ContextDomain.BUSINESS),
+                Set.of("confluence"),
+                Set.of("architecture-owner"),
+                ContextClassification.INTERNAL,
+                new TrustScore(0.75, "min"),
+                Set.of("agent-2"),
+                Set.of("tool_a"),
+                false
+        );
+        assertEquals(ContextPolicyDecision.DENY, contract.decide(
+                requirement("R2", "other-intent", ContextDomain.BUSINESS, "confluence",
+                        NOW.minusSeconds(10), Duration.ofHours(1), ContextClassification.INTERNAL, 0.9, "p", false, Set.of())));
+        assertEquals(ContextPolicyDecision.DENY, contract.decide(
+                requirement("R3", "edge-intent", ContextDomain.TECHNOLOGY, "confluence",
+                        NOW.minusSeconds(10), Duration.ofHours(1), ContextClassification.INTERNAL, 0.9, "p", false, Set.of())));
+        assertEquals(ContextPolicyDecision.DENY, contract.decide(
+                requirement("R4", "edge-intent", ContextDomain.BUSINESS, "other-src",
+                        NOW.minusSeconds(10), Duration.ofHours(1), ContextClassification.INTERNAL, 0.9, "p", false, Set.of())));
+        assertEquals(ContextPolicyDecision.DENY, contract.decide(
+                requirement("R5", "edge-intent", ContextDomain.BUSINESS, "confluence",
+                        NOW.minusSeconds(10), Duration.ofHours(1), ContextClassification.CDE, 0.9, "p", false, Set.of())));
+
+        // ContextProfile coveredDomains, unauthorized consumer/tool, and CSV constructor
+        Instant realNow = Instant.now();
+        ContextRequirement liveReq = new ContextRequirement(
+                "REQ-EDGE-LIVE",
+                "edge-intent",
+                ContextDomain.BUSINESS,
+                new ContextSource("confluence", "confluence://doc/edge", "architecture-owner", realNow.minusSeconds(30)),
+                "architecture-owner",
+                ContextClassification.INTERNAL,
+                realNow.minus(Duration.ofHours(1)),
+                realNow.plus(Duration.ofHours(12)),
+                Duration.ofHours(4),
+                new TrustScore(0.90, "Live clock test score"),
+                "Edge test",
+                Set.of("agent-2", "agent-4"),
+                Set.of("tool_a"),
+                true,
+                false
+        );
+        EnterpriseContextGateService csvService = new EnterpriseContextGateService(0.75, "confluence, jama", true);
+        ContextProfile assembled = csvService.assembleContextProfile(
+                new AssembleContextProfileCommand("P-CSV", "edge-intent", "SESSION_SCOPED", "corr-csv", List.of(liveReq)));
+        assertEquals(Set.of(ContextDomain.BUSINESS), assembled.coveredDomains());
+        assertTrue(assembled.hasApprovedHitlQuorum());
+
+        ContextAccessDeniedException unauthorizedAgent = assertThrows(
+                ContextAccessDeniedException.class,
+                () -> csvService.enforcePreExecutionGate(assembled, "rogue-agent")
+        );
+        assertEquals("CONSUMER_NOT_AUTHORIZED", unauthorizedAgent.reasonCode());
+
+        ContextAccessDeniedException unauthorizedTool = assertThrows(
+                ContextAccessDeniedException.class,
+                () -> csvService.enforceToolCallAllowed(assembled, "agent-2", "forbidden_tool")
+        );
+        assertEquals("TOOL_NOT_IN_CONTEXT_CONTRACT", unauthorizedTool.reasonCode());
+
+        // Artifact completion profile mismatch & missing profile
+        assertEquals("CONTEXT_PROFILE_MISSING",
+                csvService.validateMaterialArtifactCompletion(MaterialArtifactType.LLD, "ART-LLD", null, null).code());
+        ContextProfile otherProfile = csvService.assembleContextProfile(
+                new AssembleContextProfileCommand("P-OTHER", "edge-intent", "SESSION_SCOPED", "corr-o", List.of(liveReq)));
+        assertEquals("EVIDENCE_PACK_PROFILE_MISMATCH",
+                csvService.validateMaterialArtifactCompletion(
+                        MaterialArtifactType.LLD, "ART-LLD", assembled, otherProfile.evidencePack()).code());
+
+        // Unconfigured gate on AgentHarness fails closed
+        AgentHarness unconfiguredHarness = new AgentHarness(
+                (s, u, t) -> new LlmProvider.ModelResponse(false, null, null, "ok"),
+                List.of(),
+                List.of(),
+                new PersistentMemoryManager(tempDir)
+        );
+        assertEquals("CONTEXT_GATE_UNCONFIGURED",
+                assertThrows(ContextAccessDeniedException.class,
+                        () -> unconfiguredHarness.executeGovernedTask(
+                                "s1", new AgentConfiguration(), "task", assembled)).reasonCode());
+    }
+
     private static ContextRequirement requirement(
             String id,
             String intent,

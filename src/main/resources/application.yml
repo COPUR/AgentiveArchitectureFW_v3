@@ -40,6 +40,10 @@ governance:
     wip-limit: ${XBF_WIP_LIMIT:2}
     restrict-final-columns: ${KANEO_RESTRICT_FINAL_COLUMNS:true}
     protected-branches: ${XBF_PROTECTED_BRANCHES:main,master}
+  eca:
+    minimum-trust-score: ${XBANK_ECA_MIN_TRUST_SCORE:0.75}
+    approved-sources: ${XBANK_ECA_APPROVED_SOURCES:jira,confluence,alfabet,jama,cmdb,git}
+    enforce-evidence-pack: ${XBANK_ECA_ENFORCE_EVIDENCE_PACK:true}
 
 integration:
   jira:
