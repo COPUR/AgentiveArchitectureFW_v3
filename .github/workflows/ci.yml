@@ -6,6 +6,13 @@ on:
       - main
   pull_request:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -32,11 +39,16 @@ jobs:
           sudo chmod +x /usr/local/bin/plantuml
           rm -f /tmp/plantuml.jar
 
-      - name: Run unit tests
-        run: mvn test -q
+      - name: Run unit tests, JaCoCo coverage gate, and package
+        run: mvn -B verify
 
-      - name: Package application
-        run: mvn -q -DskipTests package
+      - name: Validate Markdown relative links
+        run: python3 scripts/ci-governance-checks.py --check-markdown
 
-      - name: Validate PlantUML diagrams
-        run: bash scripts/validate-diagrams.sh
+      - name: Validate PlantUML diagrams and SVG/PNG sync
+        run: |
+          bash scripts/validate-diagrams.sh
+          python3 scripts/ci-governance-checks.py --check-puml-sync
+
+      - name: Validate anonymized DORA and token telemetry
+        run: python3 scripts/ci-governance-checks.py --emit-telemetry-check
