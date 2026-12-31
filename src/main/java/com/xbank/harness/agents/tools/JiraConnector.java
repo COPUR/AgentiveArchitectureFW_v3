@@ -2,11 +2,25 @@ package com.xbank.harness.agents.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.xbank.harness.core.harness.ToolDefinition;
+import com.xbank.harness.integration.adapter.out.mock.LocalMockIssueTrackerAdapter;
+import com.xbank.harness.integration.application.port.out.IssueTrackerPort;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 public class JiraConnector implements ToolDefinition {
-    
+
+    private final IssueTrackerPort issueTrackerPort;
+
+    public JiraConnector() {
+        this(new LocalMockIssueTrackerAdapter());
+    }
+
+    @Autowired
+    public JiraConnector(IssueTrackerPort issueTrackerPort) {
+        this.issueTrackerPort = issueTrackerPort;
+    }
+
     @Override
     public String getName() {
         return "create_jira_ticket";
@@ -37,7 +51,9 @@ public class JiraConnector implements ToolDefinition {
 
     @Override
     public String execute(JsonNode input) {
-        String title = input.get("title").asText();
-        return "JIRA_TICKET_CREATED: " + title;
+        if (input == null || !input.hasNonNull("title") || !input.hasNonNull("description")) {
+            throw new IllegalArgumentException("JiraConnector requires non-null 'title' and 'description' fields");
+        }
+        return issueTrackerPort.createTicket(input.get("title").asText(), input.get("description").asText());
     }
 }

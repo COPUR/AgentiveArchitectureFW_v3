@@ -41,6 +41,20 @@ governance:
     restrict-final-columns: ${KANEO_RESTRICT_FINAL_COLUMNS:true}
     protected-branches: ${XBF_PROTECTED_BRANCHES:main,master}
 
+integration:
+  jira:
+    base-url: ${XBANK_JIRA_BASE_URL:}
+    api-token: ${XBANK_JIRA_API_TOKEN:}
+  confluence:
+    base-url: ${XBANK_CONFLUENCE_BASE_URL:}
+    api-token: ${XBANK_CONFLUENCE_API_TOKEN:}
+  alfabet:
+    base-url: ${XBANK_ALFABET_BASE_URL:}
+    api-token: ${XBANK_ALFABET_API_TOKEN:}
+  jama:
+    base-url: ${XBANK_JAMA_BASE_URL:}
+    api-token: ${XBANK_JAMA_API_TOKEN:}
+
 ---
 spring:
   config:
