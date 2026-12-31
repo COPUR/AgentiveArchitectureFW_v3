@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 # Multi-stage non-root build for AgentiveArchitectureFW_v3
-# Compiles Java 21 LTS bytecode (Spring Boot 3.2.3 ASM compatibility) and runs on JDK 26 / Java 21+ compatible JRE.
+# Compiles native Java 25 LTS bytecode (--release 25, major version 69) on Spring Boot 4.1.x (Spring Framework 7).
 
-ARG BUILD_IMAGE=maven:3.9.9-eclipse-temurin-21-alpine
-ARG RUNTIME_IMAGE=eclipse-temurin:21-jre-alpine
+ARG BUILD_IMAGE=maven:3.9.9-eclipse-temurin-25-alpine
+ARG RUNTIME_IMAGE=eclipse-temurin:25-jre-alpine
 
 FROM ${BUILD_IMAGE} AS builder
 WORKDIR /workspace

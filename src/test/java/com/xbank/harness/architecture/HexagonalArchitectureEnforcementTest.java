@@ -36,7 +36,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsDomainClassImportingSpringFramework() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.ingestion.domain.SpringViolatingDomain")
                 .annotateType(AnnotationDescription.Builder.ofType(Service.class).build())
@@ -51,7 +51,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsDomainClassImportingJakartaPersistence() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.compliance.domain.JpaViolatingDomain")
                 .annotateType(AnnotationDescription.Builder.ofType(Entity.class).build())
@@ -66,7 +66,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsDomainClassImportingTemporalSdk() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .makeInterface()
                 .name("com.xbank.harness.orchestration.domain.TemporalViolatingDomain")
                 .annotateType(AnnotationDescription.Builder.ofType(WorkflowInterface.class).build())
@@ -81,7 +81,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsLegacyAgentAnnotatedAsSpringService() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.agents.SpringRegisteredLegacyAgent")
                 .annotateType(AnnotationDescription.Builder.ofType(Service.class).build())
@@ -96,7 +96,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsLegacyServiceAnnotatedAsSpringComponent() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.services.SpringRegisteredLegacyService")
                 .annotateType(AnnotationDescription.Builder.ofType(Component.class).build())
@@ -111,7 +111,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsSpringBeanFactoryMethodReturningLegacyAgentOrService() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.config.LegacyBeanRegistrationConfig")
                 .defineMethod("legacyAgent", Agent1Ingestion.class, Visibility.PUBLIC)
@@ -133,7 +133,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsDeprecatedToolUnderAgentsSubpackageAnnotatedAsSpringBean() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.agents.tools.DeprecatedLegacyTool")
                 .annotateType(AnnotationDescription.Builder.ofType(Deprecated.class).build())
@@ -149,7 +149,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsDomainClassDependingOnAdapterLayer() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.openfinance.domain.AdapterCoupledDomain")
                 .defineField("controller", HealthController.class, Visibility.PRIVATE)
@@ -164,7 +164,7 @@ class HexagonalArchitectureEnforcementTest {
 
     @Test
     void rejectsActiveProductionClassDependingOnLegacyAgent() throws Exception {
-        new ByteBuddy(ClassFileVersion.JAVA_V21)
+        new ByteBuddy(ClassFileVersion.JAVA_V25)
                 .subclass(Object.class)
                 .name("com.xbank.harness.orchestration.ActiveLegacyCoupledService")
                 .defineField("legacyAgent", Agent1Ingestion.class, Visibility.PRIVATE)
@@ -189,7 +189,7 @@ class HexagonalArchitectureEnforcementTest {
 
     private JavaClasses importSyntheticClasses() {
         JavaClasses classes = new ClassFileImporter().importPath(tempDir);
-        assertFalse(classes.isEmpty(), "Expected synthetic Java 21 test class to be imported from " + tempDir);
+        assertFalse(classes.isEmpty(), "Expected synthetic Java 25 test class to be imported from " + tempDir);
         return classes;
     }
 
