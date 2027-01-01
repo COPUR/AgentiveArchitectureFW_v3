@@ -55,6 +55,9 @@ governance:
     approved-sources: ${XBANK_ECA_APPROVED_SOURCES:jira,confluence,alfabet,jama,cmdb,git}
     enforce-evidence-pack: ${XBANK_ECA_ENFORCE_EVIDENCE_PACK:true}
   standup:
+    genesis-date: ${XBF_STANDUP_GENESIS_DATE:2026-12-03}
+    genesis-card-key: ${XBF_STANDUP_GENESIS_CARD_KEY:XBF-7}
+    verification-timezone: ${XBF_STANDUP_VERIFICATION_TIMEZONE:UTC+3}
     date: ${XBF_STANDUP_DATE:2026-12-10}
     card-key: ${XBF_STANDUP_CARD_KEY:XBF-30}
     active-date: ${XBF_STANDUP_ACTIVE_DATE:2026-12-15}
@@ -64,7 +67,7 @@ governance:
     year-end-date: ${XBF_STANDUP_YEAR_END_DATE:2026-12-30}
     year-end-card-key: ${XBF_STANDUP_YEAR_END_CARD_KEY:XBF-36}
     stale-wip-threshold-days: ${XBF_STANDUP_STALE_WIP_THRESHOLD_DAYS:7}
-    sessions: ${XBF_STANDUP_SESSIONS:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33,2026-12-30:XBF-36}
+    sessions: ${XBF_STANDUP_SESSIONS:2026-12-03:XBF-7,2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33,2026-12-30:XBF-36}
     facilitator-role: ${XBF_STANDUP_FACILITATOR_ROLE:po-assistant}
     allow-done-transition: ${XBF_STANDUP_ALLOW_DONE_TRANSITION:false}
 
