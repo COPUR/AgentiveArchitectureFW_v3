@@ -3,6 +3,7 @@ package com.xbank.harness.governance.application.service;
 import com.xbank.harness.governance.application.port.in.StandupSessionRegistryUseCase;
 import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
+import com.xbank.harness.governance.domain.StandupContinuityReport;
 import com.xbank.harness.governance.domain.StandupEvaluationResult;
 import com.xbank.harness.governance.domain.StandupReply;
 import com.xbank.harness.governance.domain.StandupRosterAuditReport;
@@ -31,7 +32,7 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
             @Value("${governance.standup.active-date:2026-12-15}") String activeDate,
             @Value("${governance.standup.active-card-key:XBF-32}") String activeCardKey,
             @Value("${governance.standup.facilitator-role:po-assistant}") String facilitatorRole,
-            @Value("${governance.standup.sessions:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32}") String sessionsCsv,
+            @Value("${governance.standup.sessions:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33}") String sessionsCsv,
             AnonymizedDoraTokenTelemetry telemetry
     ) {
         this.registry = new StandupSessionRegistry(facilitatorRole);
@@ -125,6 +126,37 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
                             + ", reported=" + report.reportedActors().size()
                             + ", missing=" + report.missingActors().size()
                             + ", blockers=" + report.activeBlockersByCard().size()
+            ));
+        }
+        return report;
+    }
+
+    @Override
+    public StandupContinuityReport buildContinuityReport(
+            String fromDate,
+            String toDate,
+            int staleWipThresholdDays,
+            List<String> expectedActorRoles
+    ) {
+        StandupContinuityReport report = registry.buildContinuityReport(
+                fromDate, toDate, staleWipThresholdDays, expectedActorRoles
+        );
+        if (telemetry != null) {
+            telemetry.record(new TelemetryEntry(
+                    registry.cardKeyForDate(toDate),
+                    "po-assistant",
+                    false,
+                    0L,
+                    false,
+                    0L,
+                    0L,
+                    0L,
+                    0L,
+                    0.0,
+                    "Standup continuity audited: window=" + report.fromDate() + ".." + report.toDate()
+                            + ", stale_wip=" + report.staleWipCards().size()
+                            + ", blockers=" + report.persistentBlockers().size()
+                            + ", silent=" + report.unverifiedOrSilentActors().size()
             ));
         }
         return report;

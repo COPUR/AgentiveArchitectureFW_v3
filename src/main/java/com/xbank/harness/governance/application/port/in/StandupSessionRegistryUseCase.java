@@ -2,6 +2,7 @@ package com.xbank.harness.governance.application.port.in;
 
 import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
+import com.xbank.harness.governance.domain.StandupContinuityReport;
 import com.xbank.harness.governance.domain.StandupEvaluationResult;
 import com.xbank.harness.governance.domain.StandupReply;
 import com.xbank.harness.governance.domain.StandupRosterAuditReport;
@@ -24,6 +25,13 @@ public interface StandupSessionRegistryUseCase {
     StandupRosterAuditReport auditActiveStandupRoster(String previousDate, List<String> expectedActorRoles);
 
     StandupRosterAuditReport auditStandupRoster(String standupDate, String previousDate, List<String> expectedActorRoles);
+
+    StandupContinuityReport buildContinuityReport(
+            String fromDate,
+            String toDate,
+            int staleWipThresholdDays,
+            List<String> expectedActorRoles
+    );
 
     String renderActiveStandupDigest();
 

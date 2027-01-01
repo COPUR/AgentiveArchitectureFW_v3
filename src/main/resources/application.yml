@@ -59,7 +59,10 @@ governance:
     card-key: ${XBF_STANDUP_CARD_KEY:XBF-30}
     active-date: ${XBF_STANDUP_ACTIVE_DATE:2026-12-15}
     active-card-key: ${XBF_STANDUP_ACTIVE_CARD_KEY:XBF-32}
-    sessions: ${XBF_STANDUP_SESSIONS:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32}
+    latest-date: ${XBF_STANDUP_LATEST_DATE:2026-12-25}
+    latest-card-key: ${XBF_STANDUP_LATEST_CARD_KEY:XBF-33}
+    stale-wip-threshold-days: ${XBF_STANDUP_STALE_WIP_THRESHOLD_DAYS:7}
+    sessions: ${XBF_STANDUP_SESSIONS:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33}
     facilitator-role: ${XBF_STANDUP_FACILITATOR_ROLE:po-assistant}
     allow-done-transition: ${XBF_STANDUP_ALLOW_DONE_TRANSITION:false}
 
