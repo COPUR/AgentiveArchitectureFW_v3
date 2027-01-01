@@ -1,5 +1,10 @@
 package com.xbank.harness.governance.domain;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -167,6 +172,109 @@ public class StandupSessionRegistry {
             }
         }
         return null;
+    }
+
+    public StandupContinuityReport buildContinuityReport(
+            String fromDate,
+            String toDate,
+            int staleWipThresholdDays,
+            List<String> expectedActorRoles
+    ) {
+        SessionEntry startEntry = requireSession(fromDate);
+        SessionEntry endEntry = requireSession(toDate);
+        LocalDate start = LocalDate.parse(startEntry.descriptor().standupDate());
+        LocalDate end = LocalDate.parse(endEntry.descriptor().standupDate());
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("toDate must not precede fromDate.");
+        }
+        if (staleWipThresholdDays < 1) {
+            throw new IllegalArgumentException("staleWipThresholdDays must be >= 1.");
+        }
+        if (expectedActorRoles == null || expectedActorRoles.isEmpty()) {
+            throw new IllegalArgumentException("expectedActorRoles must not be empty.");
+        }
+        Set<String> normalizedExpected = new TreeSet<>();
+        for (String role : expectedActorRoles) {
+            if (role == null || role.isBlank()) {
+                throw new IllegalArgumentException("expectedActorRoles must not contain blank entries.");
+            }
+            normalizedExpected.add(role.trim().toLowerCase(Locale.ROOT));
+        }
+
+        List<SessionEntry> windowSessions = sessionsByDate.values().stream()
+                .filter(entry -> {
+                    LocalDate d = LocalDate.parse(entry.descriptor().standupDate());
+                    return !d.isBefore(start) && !d.isAfter(end);
+                })
+                .sorted(Comparator.comparing(entry -> LocalDate.parse(entry.descriptor().standupDate())))
+                .toList();
+
+        List<String> sessionCardKeys = windowSessions.stream()
+                .map(entry -> entry.descriptor().standupCardKey())
+                .toList();
+
+        Map<String, LocalDate> firstSeenWipDate = new HashMap<>();
+        Map<String, Integer> verifiedPrCounts = new TreeMap<>();
+
+        for (SessionEntry entry : windowSessions) {
+            LocalDate sessionDate = LocalDate.parse(entry.descriptor().standupDate());
+            String standupCard = entry.descriptor().standupCardKey();
+            for (StandupCommentRecord record : entry.policy().recordedComments()) {
+                if (!standupCard.equals(record.targetCardKey())) {
+                    firstSeenWipDate.putIfAbsent(record.targetCardKey(), sessionDate);
+                }
+                if (hasVerifiedPrEvidence(record.formattedFourLineComment())) {
+                    verifiedPrCounts.merge(record.actorRole(), 1, Integer::sum);
+                }
+            }
+        }
+
+        Set<String> endActiveWip = activeWipCards(endEntry);
+        List<String> staleWipCards = endActiveWip.stream()
+                .filter(card -> {
+                    LocalDate first = firstSeenWipDate.get(card);
+                    return first != null && ChronoUnit.DAYS.between(first, end) >= staleWipThresholdDays;
+                })
+                .sorted()
+                .toList();
+
+        Set<String> endReportedActors = new TreeSet<>();
+        List<String> persistentBlockers = new ArrayList<>();
+        for (StandupCommentRecord record : endEntry.policy().recordedComments()) {
+            endReportedActors.add(record.actorRole());
+            String blocker = extractActiveBlocker(record.formattedFourLineComment());
+            if (blocker != null) {
+                persistentBlockers.add(record.targetCardKey() + ": " + blocker);
+            }
+        }
+        persistentBlockers.sort(String::compareTo);
+
+        List<String> silentActors = normalizedExpected.stream()
+                .filter(actor -> !endReportedActors.contains(actor))
+                .toList();
+
+        return new StandupContinuityReport(
+                startEntry.descriptor().standupDate(),
+                endEntry.descriptor().standupDate(),
+                ChronoUnit.DAYS.between(start, end),
+                staleWipThresholdDays,
+                sessionCardKeys,
+                staleWipCards,
+                persistentBlockers,
+                verifiedPrCounts,
+                silentActors,
+                "bulunamadı",
+                0
+        );
+    }
+
+    private static boolean hasVerifiedPrEvidence(String formattedComment) {
+        for (String line : formattedComment.split("\\R")) {
+            if (line.startsWith("2. Son standup'tan beri yaptığım: ")) {
+                return line.contains("https://github.com/") && line.contains("(head SHA:");
+            }
+        }
+        return false;
     }
 
     public String renderSessionDigest(String standupDate) {
