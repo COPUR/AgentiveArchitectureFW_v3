@@ -125,3 +125,19 @@
 | :--- | :--- | :--- | :--- |
 | `GH#1` (`[P0][ECA] Enforce runtime ContextProfile and ContextEvidencePack gates`) | `EAF-US-010` (`DONE`), `EAF-US-018` (`DONE`), `EAF-US-026` (`DONE`) | [`features/backlog/xbf_19.feature`](features/backlog/xbf_19.feature), [`RuntimeContextGatesAndIssue1ReconciliationTest.java`](src/test/java/com/xbank/harness/context/RuntimeContextGatesAndIssue1ReconciliationTest.java) (`ECA-E2E-001`..`ECA-E2E-005`) | `RECOMMEND_CLOSE_TO_PO` — All runtime `ContextProfile`, HITL, and `ContextEvidencePack` gates are enforced and verified in CI; Product Owner may close GitHub issue #1 with linked evidence. |
 | `GH#2` (`[P2][Data] Add Flyway migrations, governed schema baseline, and typed domain contracts`) | `EAF-US-012` (`DONE`), `EAF-US-013` (`DONE`), `EAF-US-015` (`DONE`) | [`features/backlog/xbf_22.feature`](features/backlog/xbf_22.feature), [`FlywayPgVectorAndTypedContractsTest.java`](src/test/java/com/xbank/harness/data/FlywayPgVectorAndTypedContractsTest.java) | `RECOMMEND_CLOSE_TO_PO` — Flyway migrations `V1`..`V4`, non-local `ddl-auto: validate` + mock-adapter guard, 1536-dim `pgvector` `EmbeddingPort`, and typed PRD/BIAN/LLD/Compliance/TRA/RTM domain contracts are verified in CI; Product Owner may close GitHub issue #2 with linked evidence. |
+| `GH#11` (`[P0][Epic] Governed v3 pilot backlog for EA-Agentive-Platform` / `XBF-28`) | Child issues `#1`–`#10` across `G1`–`G4` (3/10 `RECONCILED_DONE`: `#1`/`XBF-19`, `#2`/`XBF-22`, `#7`/`XBF-16`) | [`features/backlog/xbf_28.feature`](features/backlog/xbf_28.feature), [`PilotEpicReconciliationTest.java`](src/test/java/com/xbank/harness/governance/PilotEpicReconciliationTest.java) | `HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN` — Epic `#11` links all 10 child issues to canonical Kaneo cards; `G1` (`#8`/`XBF-18`, `#10`/`XBF-17`) must complete before `G2` expansion proceeds (0 GitHub writes performed). |
+
+### Epic `GH#11` (`XBF-28`) Child Issue Reconciliation Map (G1 -> G4 Delivery Sequence)
+
+| Child Issue | Kaneo Card | Priority | Workstream | Release Gate | Reconciliation Status | Linked Verification / Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `GH#1` | `XBF-19` | `P0` | ECA | `G1 Governed Core` | `RECONCILED_DONE` | [`features/backlog/xbf_19.feature`](features/backlog/xbf_19.feature) (PR #32) |
+| `GH#10` | `XBF-17` | `P0` | Economy | `G1 Governed Core` | `OPEN` | [`features/backlog/xbf_17.feature`](features/backlog/xbf_17.feature) — blocks G2 progression until metering ledger persistence closes |
+| `GH#8` | `XBF-18` | `P0` | Security | `G1 Governed Core` | `OPEN` | Blocks G2 progression until security hardening reconciliation closes |
+| `GH#6` | `XBF-26` | `P1` | Runtime | `G2 Bounded Pilot` | `OPEN` | Gated behind `G1 Governed Core` completion |
+| `GH#4` | `XBF-24` | `P1` | Platform | `G2 Bounded Pilot` | `OPEN` | Gated behind `G1 Governed Core` completion |
+| `GH#7` | `XBF-16` | `P1` | Docs/CI | `G2 Bounded Pilot` | `RECONCILED_DONE` | [`features/backlog/xbf_16.feature`](features/backlog/xbf_16.feature) (PR #31; duplicate issue linked to `XBF-16`, no duplicate card created) |
+| `GH#2` | `XBF-22` | `P2` | Data | `G3 Controlled Scale` | `RECONCILED_DONE` | [`features/backlog/xbf_22.feature`](features/backlog/xbf_22.feature) (PR #35) |
+| `GH#9` | `XBF-27` | `P2` | Integrations | `G3 Controlled Scale` | `OPEN` | Outbound ports in [`features/backlog/xbf_10.feature`](features/backlog/xbf_10.feature) (PR #29); full adapter reconciliation pending |
+| `GH#3` | `XBF-23` | `P2` | Quality | `G3 Controlled Scale` | `OPEN` | CI maturity & Testcontainers expansion |
+| `GH#5` | `XBF-25` | `P3` | Governance | `G4 Industrial Adoption` | `OPEN` | Executive TRA, DORA, Tech Radar, debt & CAB audit artifacts |

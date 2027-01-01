@@ -54,6 +54,11 @@ governance:
     minimum-trust-score: ${XBANK_ECA_MIN_TRUST_SCORE:0.75}
     approved-sources: ${XBANK_ECA_APPROVED_SOURCES:jira,confluence,alfabet,jama,cmdb,git}
     enforce-evidence-pack: ${XBANK_ECA_ENFORCE_EVIDENCE_PACK:true}
+  pilot-epic:
+    epic-issue-number: ${XBF_PILOT_EPIC_ISSUE_NUMBER:11}
+    epic-card-key: ${XBF_PILOT_EPIC_CARD_KEY:XBF-28}
+    enforce-g1-before-g2: ${XBF_ENFORCE_G1_BEFORE_G2:true}
+    require-evidence-for-done: ${XBF_REQUIRE_EVIDENCE_FOR_DONE:true}
 
 agents:
   default-agent-id: ${XBANK_DEFAULT_AGENT_ID:open-finance-agent-1}
