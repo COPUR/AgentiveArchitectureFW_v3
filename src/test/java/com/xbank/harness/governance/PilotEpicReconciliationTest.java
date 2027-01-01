@@ -155,12 +155,86 @@ class PilotEpicReconciliationTest {
                 EpicChildStatus.OPEN, List.of(), List.of(), ""
         ));
 
-        // 5. Non-zero githubWriteCalls is forbidden in EpicReconciliationReport
+        // 5. Non-zero githubWriteCalls and invalid metadata fail closed in EpicReconciliationReport
         assertThrows(IllegalArgumentException.class, () -> new EpicReconciliationReport(
                 11, "XBF-28", EpicReconciliationVerdict.HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN,
                 valid, List.of(1, 2, 7), List.of(3, 4, 5, 6, 8, 9, 10),
                 false, false, Map.of(), List.of(), "summary", 1
         ));
+        assertThrows(IllegalArgumentException.class, () -> new EpicReconciliationReport(
+                0, "XBF-28", EpicReconciliationVerdict.HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN,
+                valid, List.of(), List.of(), false, false, Map.of(), List.of(), "summary", 0
+        ));
+        assertThrows(IllegalArgumentException.class, () -> new EpicReconciliationReport(
+                11, " ", EpicReconciliationVerdict.HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN,
+                valid, List.of(), List.of(), false, false, Map.of(), List.of(), "summary", 0
+        ));
+        assertThrows(IllegalArgumentException.class, () -> new EpicReconciliationReport(
+                11, "XBF-28", EpicReconciliationVerdict.HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN,
+                valid, List.of(), List.of(), false, false, Map.of(), List.of(), " ", 0
+        ));
+
+        // 6. EpicGateProgressionDecision defensive validation and null-list normalization
+        EpicGateProgressionDecision normalizedDecision = new EpicGateProgressionDecision(
+                PilotReleaseGate.G1_GOVERNED_CORE, true, null, "Allowed"
+        );
+        assertTrue(normalizedDecision.blockingIssues().isEmpty());
+        assertEquals("G1 Governed Core", PilotReleaseGate.G1_GOVERNED_CORE.displayName());
+        assertThrows(IllegalArgumentException.class, () -> new EpicGateProgressionDecision(
+                PilotReleaseGate.G2_BOUNDED_PILOT, false, List.of(8), " "
+        ));
+
+        // 7. Policy constructor, null/empty child list, and external gap propagation fail closed
+        assertThrows(IllegalArgumentException.class, () -> new PilotEpicBacklogPolicy(0, "XBF-28", true, true));
+        assertThrows(IllegalArgumentException.class, () -> new PilotEpicBacklogPolicy(11, " ", true, true));
+        assertThrows(IllegalArgumentException.class, () -> policy.reconcile(null, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> policy.reconcile(List.of(), List.of()));
+        List<EpicChildLink> withNull = new ArrayList<>(valid);
+        withNull.set(0, null);
+        assertThrows(IllegalArgumentException.class, () -> policy.reconcile(withNull, List.of()));
+
+        // External gap keeps verdict HOLD even when all 10 children have evidence
+        List<EpicChildLink> allDone = valid.stream()
+                .map(c -> c.status() == EpicChildStatus.RECONCILED_DONE
+                        ? c
+                        : c.withCompletedEvidence(List.of("Evidence for #" + c.issueNumber())))
+                .toList();
+        EpicReconciliationReport withGap = policy.reconcile(allDone, List.of("External audit gap"));
+        assertEquals(EpicReconciliationVerdict.HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN, withGap.verdict());
+        assertEquals(List.of("External audit gap"), withGap.gaps());
+
+        // Non-enforcing G1-before-G2 override (configurable via Twelve-Factor property) allows G2 when disabled
+        PilotEpicBacklogPolicy relaxed = new PilotEpicBacklogPolicy(11, "XBF-28", false, true);
+        assertTrue(relaxed.evaluateGateProgression(valid, PilotReleaseGate.G2_BOUNDED_PILOT).allowed());
+    }
+
+    @Test
+    void serviceGateProgressionAndPartialRepoBacklogGapsAreVerified(@TempDir Path tempDir) throws Exception {
+        PilotEpicReconciliationUseCase service = new PilotEpicReconcilerService(11, "XBF-28", true, true, null);
+        Path repoRoot = Path.of("").toAbsolutePath();
+
+        EpicGateProgressionDecision g2 = service.evaluateGateProgression(repoRoot, PilotReleaseGate.G2_BOUNDED_PILOT);
+        assertFalse(g2.allowed());
+        assertEquals(List.of(8, 10), g2.blockingIssues());
+
+        EpicGateProgressionDecision g1 = service.evaluateGateProgression(repoRoot, PilotReleaseGate.G1_GOVERNED_CORE);
+        assertTrue(g1.allowed());
+
+        // BACKLOG.md exists but lacks GH#11 reference and child feature files -> downgrades DONE children & records gaps
+        Files.writeString(tempDir.resolve("BACKLOG.md"), "# Backlog\nUnrelated ledger\n", StandardCharsets.UTF_8);
+        EpicReconciliationReport report = service.reconcileRepository(tempDir);
+        assertEquals(EpicReconciliationVerdict.HOLD_EPIC_OPEN_TRACK_REMAINING_CHILDREN, report.verdict());
+        assertEquals(0, report.githubWriteCalls());
+        assertTrue(report.gaps().stream().anyMatch(g -> g.contains("GH#11")));
+        assertTrue(report.completedChildren().isEmpty(),
+                "Reconciled children missing live feature files must downgrade to OPEN");
+
+        // Twelve-Factor configuration keys must be externalized in application.yml
+        String appYml = Files.readString(repoRoot.resolve("src/main/resources/application.yml"), StandardCharsets.UTF_8);
+        assertTrue(appYml.contains("pilot-epic:"));
+        assertTrue(appYml.contains("XBF_PILOT_EPIC_ISSUE_NUMBER"));
+        assertTrue(appYml.contains("XBF_ENFORCE_G1_BEFORE_G2"));
+        assertTrue(appYml.contains("XBF_REQUIRE_EVIDENCE_FOR_DONE"));
     }
 
     @Test
