@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
@@ -92,6 +94,79 @@ public class StandupSessionRegistry {
                 "bulunamadı",
                 0
         );
+    }
+
+    public StandupRosterAuditReport auditSessionRoster(
+            String standupDate,
+            String previousDate,
+            List<String> expectedActorRoles
+    ) {
+        SessionEntry current = requireSession(standupDate);
+        if (expectedActorRoles == null || expectedActorRoles.isEmpty()) {
+            throw new IllegalArgumentException("expectedActorRoles must not be empty.");
+        }
+        Set<String> normalizedExpected = new TreeSet<>();
+        for (String role : expectedActorRoles) {
+            if (role == null || role.isBlank()) {
+                throw new IllegalArgumentException("expectedActorRoles must not contain blank entries.");
+            }
+            normalizedExpected.add(role.trim().toLowerCase(Locale.ROOT));
+        }
+
+        List<String> carriedOverWip = (previousDate != null && !previousDate.isBlank())
+                ? computeCarryoverDelta(previousDate, standupDate).continuedWipCards()
+                : List.of();
+
+        String standupCard = current.descriptor().standupCardKey();
+        List<StandupCommentRecord> comments = current.policy().recordedComments();
+
+        Set<String> reportedActors = new TreeSet<>();
+        Set<String> idleSquads = new TreeSet<>();
+        Map<String, String> activeBlockers = new TreeMap<>();
+
+        for (StandupCommentRecord record : comments) {
+            reportedActors.add(record.actorRole());
+            if (standupCard.equals(record.targetCardKey())) {
+                idleSquads.add(record.actorRole());
+            }
+            String blocker = extractActiveBlocker(record.formattedFourLineComment());
+            if (blocker != null) {
+                activeBlockers.put(record.targetCardKey(), blocker);
+            }
+        }
+
+        List<String> missingActors = normalizedExpected.stream()
+                .filter(actor -> !reportedActors.contains(actor))
+                .toList();
+
+        return new StandupRosterAuditReport(
+                current.descriptor().standupDate(),
+                standupCard,
+                List.copyOf(reportedActors),
+                missingActors,
+                "bulunamadı",
+                List.copyOf(idleSquads),
+                carriedOverWip,
+                activeBlockers,
+                0
+        );
+    }
+
+    private static String extractActiveBlocker(String formattedComment) {
+        for (String line : formattedComment.split("\\R")) {
+            if (line.startsWith("4. Engel: ")) {
+                String value = line.substring("4. Engel: ".length()).trim();
+                String lower = value.toLowerCase(Locale.ROOT);
+                if (!value.isEmpty()
+                        && !"yok".equals(lower)
+                        && !"none".equals(lower)
+                        && !"bulunamadı".equals(lower)
+                        && !"bulunamadi".equals(lower)) {
+                    return value;
+                }
+            }
+        }
+        return null;
     }
 
     public String renderSessionDigest(String standupDate) {

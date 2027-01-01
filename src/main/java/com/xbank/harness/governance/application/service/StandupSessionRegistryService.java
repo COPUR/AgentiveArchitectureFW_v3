@@ -5,6 +5,7 @@ import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
 import com.xbank.harness.governance.domain.StandupEvaluationResult;
 import com.xbank.harness.governance.domain.StandupReply;
+import com.xbank.harness.governance.domain.StandupRosterAuditReport;
 import com.xbank.harness.governance.domain.StandupSessionDescriptor;
 import com.xbank.harness.governance.domain.StandupSessionRegistry;
 import com.xbank.harness.observability.AnonymizedDoraTokenTelemetry;
@@ -27,10 +28,10 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
     private final AnonymizedDoraTokenTelemetry telemetry;
 
     public StandupSessionRegistryService(
-            @Value("${governance.standup.active-date:2026-12-11}") String activeDate,
-            @Value("${governance.standup.active-card-key:XBF-31}") String activeCardKey,
+            @Value("${governance.standup.active-date:2026-12-15}") String activeDate,
+            @Value("${governance.standup.active-card-key:XBF-32}") String activeCardKey,
             @Value("${governance.standup.facilitator-role:po-assistant}") String facilitatorRole,
-            @Value("${governance.standup.sessions:2026-12-10:XBF-30,2026-12-11:XBF-31}") String sessionsCsv,
+            @Value("${governance.standup.sessions:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32}") String sessionsCsv,
             AnonymizedDoraTokenTelemetry telemetry
     ) {
         this.registry = new StandupSessionRegistry(facilitatorRole);
@@ -94,6 +95,39 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
     @Override
     public StandupCarryoverDelta computeCarryoverDelta(String previousDate, String currentDate) {
         return registry.computeCarryoverDelta(previousDate, currentDate);
+    }
+
+    @Override
+    public StandupRosterAuditReport auditActiveStandupRoster(String previousDate, List<String> expectedActorRoles) {
+        return auditStandupRoster(activeDate, previousDate, expectedActorRoles);
+    }
+
+    @Override
+    public StandupRosterAuditReport auditStandupRoster(
+            String standupDate,
+            String previousDate,
+            List<String> expectedActorRoles
+    ) {
+        StandupRosterAuditReport report = registry.auditSessionRoster(standupDate, previousDate, expectedActorRoles);
+        if (telemetry != null) {
+            telemetry.record(new TelemetryEntry(
+                    report.standupCardKey(),
+                    "po-assistant",
+                    false,
+                    0L,
+                    false,
+                    0L,
+                    0L,
+                    0L,
+                    0L,
+                    0.0,
+                    "Standup roster audited: date=" + report.standupDate()
+                            + ", reported=" + report.reportedActors().size()
+                            + ", missing=" + report.missingActors().size()
+                            + ", blockers=" + report.activeBlockersByCard().size()
+            ));
+        }
+        return report;
     }
 
     @Override
