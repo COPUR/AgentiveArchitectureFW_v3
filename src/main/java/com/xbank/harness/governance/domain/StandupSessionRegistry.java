@@ -13,14 +13,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
  * Pure hexagonal domain registry managing multiple daily Agentive Enterprise Architecture
- * status standup sessions (e.g. {@code 2026-12-10 -> XBF-30}, {@code 2026-12-11 -> XBF-31})
- * and computing verifiable cross-day WIP carryover deltas under [OPS-RULES].
+ * status standup sessions (e.g. {@code 2026-12-03 -> XBF-7}, {@code 2026-12-10 -> XBF-30},
+ * {@code 2026-12-11 -> XBF-31}) and computing verifiable cross-day WIP carryover deltas under [OPS-RULES].
  */
 public class StandupSessionRegistry {
+
+    private static final Pattern PR_SHA_PATTERN = Pattern.compile(
+            "(https://github\\.com/[^\\s)]+)\\s*\\(head SHA:\\s*([0-9a-fA-F]{7,40})\\)"
+    );
 
     private final String facilitatorRole;
     private final Map<String, SessionEntry> sessionsByDate = new LinkedHashMap<>();
@@ -361,6 +367,90 @@ public class StandupSessionRegistry {
                 "bulunamadı",
                 0
         );
+    }
+
+    public boolean isStandupCardClosable(String cardKey) {
+        if (cardKey == null || cardKey.isBlank()) {
+            return true;
+        }
+        return !registeredCardKeys.contains(cardKey.trim().toUpperCase(Locale.ROOT));
+    }
+
+    public void assertStandupCardCannotBeClosed(String cardKey) {
+        if (!isStandupCardClosable(cardKey)) {
+            throw new IllegalStateException(
+                    "NON_CLOSABLE_STANDUP_CARD_FORBIDDEN: standing tribe status card '"
+                            + cardKey.trim().toUpperCase(Locale.ROOT)
+                            + "' is not a closable work item."
+            );
+        }
+    }
+
+    public StandupReadOnlyEvidenceAudit auditReadOnlyEvidence(
+            String standupDate,
+            Map<String, String> verifiedPrUrlToSha,
+            String verificationTimezone
+    ) {
+        SessionEntry entry = requireSession(standupDate);
+        if (verifiedPrUrlToSha == null) {
+            throw new IllegalArgumentException("verifiedPrUrlToSha must not be null.");
+        }
+        if (verificationTimezone == null || verificationTimezone.isBlank()) {
+            throw new IllegalArgumentException("verificationTimezone must not be blank.");
+        }
+        Map<String, String> normalizedSnapshot = new HashMap<>();
+        for (Map.Entry<String, String> e : verifiedPrUrlToSha.entrySet()) {
+            if (e.getKey() == null || e.getKey().isBlank() || e.getValue() == null || e.getValue().isBlank()) {
+                throw new IllegalArgumentException("verifiedPrUrlToSha must not contain blank PR URLs or SHAs.");
+            }
+            normalizedSnapshot.put(e.getKey().trim(), e.getValue().trim().toLowerCase(Locale.ROOT));
+        }
+
+        Map<String, String> verifiedByActor = new TreeMap<>();
+        Map<String, String> unverifiedByActor = new TreeMap<>();
+        Set<String> noWorkActors = new TreeSet<>();
+
+        for (StandupCommentRecord record : entry.policy().recordedComments()) {
+            String[] prAndSha = extractPrUrlAndSha(record.formattedFourLineComment());
+            if (prAndSha == null) {
+                noWorkActors.add(record.actorRole());
+                continue;
+            }
+            String prUrl = prAndSha[0];
+            String sha = prAndSha[1].toLowerCase(Locale.ROOT);
+            String confirmedSha = normalizedSnapshot.get(prUrl);
+            if (confirmedSha != null && confirmedSha.equals(sha)) {
+                verifiedByActor.put(record.actorRole(), prUrl + " (head SHA: " + sha + ")");
+            } else {
+                unverifiedByActor.put(record.actorRole(), "bulunamadı");
+            }
+        }
+
+        return new StandupReadOnlyEvidenceAudit(
+                entry.descriptor().standupDate(),
+                entry.descriptor().standupCardKey(),
+                verificationTimezone,
+                true,
+                false,
+                0,
+                0,
+                verifiedByActor,
+                unverifiedByActor,
+                List.copyOf(noWorkActors),
+                "bulunamadı"
+        );
+    }
+
+    private static String[] extractPrUrlAndSha(String formattedComment) {
+        for (String line : formattedComment.split("\\R")) {
+            if (line.startsWith("2. Son standup'tan beri yaptığım: ")) {
+                Matcher matcher = PR_SHA_PATTERN.matcher(line);
+                if (matcher.find()) {
+                    return new String[]{matcher.group(1).trim(), matcher.group(2).trim()};
+                }
+            }
+        }
+        return null;
     }
 
     private static boolean hasVerifiedPrEvidence(String formattedComment) {

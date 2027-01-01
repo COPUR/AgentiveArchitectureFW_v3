@@ -5,11 +5,13 @@ import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
 import com.xbank.harness.governance.domain.StandupContinuityReport;
 import com.xbank.harness.governance.domain.StandupEvaluationResult;
+import com.xbank.harness.governance.domain.StandupReadOnlyEvidenceAudit;
 import com.xbank.harness.governance.domain.StandupReply;
 import com.xbank.harness.governance.domain.StandupRosterAuditReport;
 import com.xbank.harness.governance.domain.StandupSessionDescriptor;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Hexagonal inbound port for multi-session status standup governance and cross-day carryover
@@ -39,6 +41,14 @@ public interface StandupSessionRegistryUseCase {
             String toDate,
             List<String> expectedActorRoles
     );
+
+    StandupReadOnlyEvidenceAudit auditReadOnlyEvidence(
+            String standupDate,
+            Map<String, String> verifiedPrUrlToSha,
+            String verificationTimezone
+    );
+
+    void assertStandupCardCannotBeClosed(String cardKey);
 
     String renderActiveStandupDigest();
 

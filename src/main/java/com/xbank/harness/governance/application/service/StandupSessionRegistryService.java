@@ -6,6 +6,7 @@ import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
 import com.xbank.harness.governance.domain.StandupContinuityReport;
 import com.xbank.harness.governance.domain.StandupEvaluationResult;
+import com.xbank.harness.governance.domain.StandupReadOnlyEvidenceAudit;
 import com.xbank.harness.governance.domain.StandupReply;
 import com.xbank.harness.governance.domain.StandupRosterAuditReport;
 import com.xbank.harness.governance.domain.StandupSessionDescriptor;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Hexagonal application service exposing {@link StandupSessionRegistry} configured via
@@ -33,7 +35,7 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
             @Value("${governance.standup.active-date:2026-12-15}") String activeDate,
             @Value("${governance.standup.active-card-key:XBF-32}") String activeCardKey,
             @Value("${governance.standup.facilitator-role:po-assistant}") String facilitatorRole,
-            @Value("${governance.standup.sessions:2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33,2026-12-30:XBF-36}") String sessionsCsv,
+            @Value("${governance.standup.sessions:2026-12-03:XBF-7,2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33,2026-12-30:XBF-36}") String sessionsCsv,
             AnonymizedDoraTokenTelemetry telemetry
     ) {
         this.registry = new StandupSessionRegistry(facilitatorRole);
@@ -192,6 +194,42 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
             ));
         }
         return scorecard;
+    }
+
+    @Override
+    public StandupReadOnlyEvidenceAudit auditReadOnlyEvidence(
+            String standupDate,
+            Map<String, String> verifiedPrUrlToSha,
+            String verificationTimezone
+    ) {
+        StandupReadOnlyEvidenceAudit audit = registry.auditReadOnlyEvidence(
+                standupDate, verifiedPrUrlToSha, verificationTimezone
+        );
+        if (telemetry != null) {
+            telemetry.record(new TelemetryEntry(
+                    audit.standupCardKey(),
+                    "po-assistant",
+                    false,
+                    0L,
+                    false,
+                    0L,
+                    0L,
+                    0L,
+                    0L,
+                    0.0,
+                    "Standup read-only gh evidence audited: date=" + audit.standupDate()
+                            + ", tz=" + audit.verificationTimezone()
+                            + ", verified=" + audit.verifiedEvidenceByActor().size()
+                            + ", unverified=" + audit.unverifiedClaimsByActor().size()
+                            + ", no_work=" + audit.noWorkReportedActors().size()
+            ));
+        }
+        return audit;
+    }
+
+    @Override
+    public void assertStandupCardCannotBeClosed(String cardKey) {
+        registry.assertStandupCardCannotBeClosed(cardKey);
     }
 
     @Override
