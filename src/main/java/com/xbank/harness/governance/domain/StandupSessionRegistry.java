@@ -268,6 +268,101 @@ public class StandupSessionRegistry {
         );
     }
 
+    public StandupCadenceScorecard buildCadenceScorecard(
+            String fromDate,
+            String toDate,
+            List<String> expectedActorRoles
+    ) {
+        SessionEntry startEntry = requireSession(fromDate);
+        SessionEntry endEntry = requireSession(toDate);
+        LocalDate start = LocalDate.parse(startEntry.descriptor().standupDate());
+        LocalDate end = LocalDate.parse(endEntry.descriptor().standupDate());
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("toDate must not precede fromDate.");
+        }
+        if (expectedActorRoles == null || expectedActorRoles.isEmpty()) {
+            throw new IllegalArgumentException("expectedActorRoles must not be empty.");
+        }
+        Set<String> normalizedExpected = new TreeSet<>();
+        for (String role : expectedActorRoles) {
+            if (role == null || role.isBlank()) {
+                throw new IllegalArgumentException("expectedActorRoles must not contain blank entries.");
+            }
+            normalizedExpected.add(role.trim().toLowerCase(Locale.ROOT));
+        }
+
+        List<SessionEntry> windowSessions = sessionsByDate.values().stream()
+                .filter(entry -> {
+                    LocalDate d = LocalDate.parse(entry.descriptor().standupDate());
+                    return !d.isBefore(start) && !d.isAfter(end);
+                })
+                .sorted(Comparator.comparing(entry -> LocalDate.parse(entry.descriptor().standupDate())))
+                .toList();
+
+        List<String> sessionCardKeys = windowSessions.stream()
+                .map(entry -> entry.descriptor().standupCardKey())
+                .toList();
+
+        int totalReplies = 0;
+        int wipReplies = 0;
+        int idleReplies = 0;
+        int verifiedReplies = 0;
+        Map<String, Integer> blockerSessionsByCard = new TreeMap<>();
+
+        for (SessionEntry entry : windowSessions) {
+            String standupCard = entry.descriptor().standupCardKey();
+            Set<String> blockedCardsInSession = new HashSet<>();
+            for (StandupCommentRecord record : entry.policy().recordedComments()) {
+                totalReplies++;
+                if (standupCard.equals(record.targetCardKey())) {
+                    idleReplies++;
+                } else {
+                    wipReplies++;
+                }
+                if (hasVerifiedPrEvidence(record.formattedFourLineComment())) {
+                    verifiedReplies++;
+                }
+                if (extractActiveBlocker(record.formattedFourLineComment()) != null) {
+                    blockedCardsInSession.add(record.targetCardKey());
+                }
+            }
+            for (String blockedCard : blockedCardsInSession) {
+                blockerSessionsByCard.merge(blockedCard, 1, Integer::sum);
+            }
+        }
+
+        Map<String, Integer> chronicBlockersByCard = new TreeMap<>();
+        for (Map.Entry<String, Integer> entry : blockerSessionsByCard.entrySet()) {
+            if (entry.getValue() >= 2) {
+                chronicBlockersByCard.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        Set<String> endReportedActors = endEntry.policy().recordedComments().stream()
+                .map(StandupCommentRecord::actorRole)
+                .collect(Collectors.toSet());
+
+        List<String> unresponsiveExpectedActors = normalizedExpected.stream()
+                .filter(actor -> !endReportedActors.contains(actor))
+                .toList();
+
+        return new StandupCadenceScorecard(
+                startEntry.descriptor().standupDate(),
+                endEntry.descriptor().standupDate(),
+                sessionCardKeys.size(),
+                sessionCardKeys,
+                totalReplies,
+                wipReplies,
+                idleReplies,
+                verifiedReplies,
+                totalReplies - verifiedReplies,
+                chronicBlockersByCard,
+                unresponsiveExpectedActors,
+                "bulunamadı",
+                0
+        );
+    }
+
     private static boolean hasVerifiedPrEvidence(String formattedComment) {
         for (String line : formattedComment.split("\\R")) {
             if (line.startsWith("2. Son standup'tan beri yaptığım: ")) {
