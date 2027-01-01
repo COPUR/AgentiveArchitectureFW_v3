@@ -1,24 +1,36 @@
 package com.xbank.harness.ingestion.application.service;
 
 import com.xbank.harness.ingestion.application.port.in.IngestionUseCase;
+import com.xbank.harness.ingestion.domain.BianClassificationResult;
+import com.xbank.harness.ingestion.domain.IngestionBianDomain;
+import com.xbank.harness.ingestion.domain.Requirement;
 import org.springframework.stereotype.Service;
-import java.util.Arrays;
-import java.util.List;
 
+/**
+ * Hexagonal application service classifying inbound PRD requirements into typed BIAN Service
+ * Domains via {@link IngestionBianDomain} token-boundary rules (EAF-US-007 / XBF-9).
+ */
 @Service
 public class IngestionService implements IngestionUseCase {
-    private static final List<String> STANDARD_DOMAINS = Arrays.asList("Payment Execution", "Party Routing", "Customer Offer", "Current Account");
+
+    @Override
+    public BianClassificationResult classify(String prdContent) {
+        return IngestionBianDomain.classify(prdContent);
+    }
+
+    @Override
+    public Requirement classifyRequirement(String requirementId, String prdContent) {
+        if (requirementId == null || requirementId.isBlank()) {
+            throw new IllegalArgumentException("COMPLIANCE VIOLATION: requirementId cannot be empty.");
+        }
+        BianClassificationResult result = classify(prdContent);
+        Requirement requirement = new Requirement(requirementId.trim(), prdContent);
+        requirement.applyClassification(result);
+        return requirement;
+    }
 
     @Override
     public String ingestAndMap(String prdContent) {
-        if (prdContent == null || prdContent.trim().isEmpty()) {
-            throw new IllegalArgumentException("COMPLIANCE VIOLATION: PRD content cannot be empty.");
-        }
-        for (String domain : STANDARD_DOMAINS) {
-            if (prdContent.contains(domain)) {
-                return "MAPPED_BIAN_DOMAIN: " + domain;
-            }
-        }
-        throw new IllegalArgumentException("COMPLIANCE VIOLATION: PRD does not map to any standard BIAN Service Domain 100% accurately.");
+        return classify(prdContent).toLegacyBanner();
     }
 }
