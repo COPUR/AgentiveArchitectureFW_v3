@@ -46,9 +46,9 @@
   *Acceptance Criteria:* `x_bank-core/togaf_adm_cycle_v3.puml` passes `plantuml -checkonly` and renders to `.svg` and `.png`; embedded in [`docs/togaf_adm_cycle_review_v3.md`](docs/togaf_adm_cycle_review_v3.md) and [`x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md`](x_bank-core/8_togaf_agile_radar_and_enterprise_governance_v3.md).
 
 ### Phase B: Business Architecture (`EAF-EPIC-03`)
-- **`EAF-US-007`** *(Priority: P2 | Status: `READY` | Domain: Business)*  
+- **`EAF-US-007`** *(Priority: P2 | Status: `DONE` | Domain: Business)*  
   **Align `IngestionService` BIAN domain classifier with Consumer Account and Card Authorization service domains.**  
-  *Acceptance Criteria:* Typed BIAN domain enum replaces substring matching; unit tests validate BIAN mappings for Account Balance, Card Auth, and Open Finance Consent flows.
+  *Acceptance Criteria:* Typed BIAN domain enum (`IngestionBianDomain` + `BianClassificationResult`) replaces substring matching; unit tests validate BIAN mappings for Account Balance (`CONSUMER_ACCOUNT`), Card Auth (`CARD_AUTHORIZATION`), and Open Finance Consent (`OPEN_FINANCE_CONSENT`) flows (`BianDomainClassifierAlignmentTest`, `IngestionServiceTest`).
 - **`EAF-US-008`** *(Priority: P2 | Status: `DONE` | Domain: Business / Application)*  
   **Define hexagonal outbound ports for `JiraConnector`, `ConfluenceConnector`, `AlfabetClient`, and Jama traceability.**  
   *Acceptance Criteria:* Outbound connectors sit behind domain ports (`IssueTrackerPort`, `DocumentationPort`, `CmdbPort`, `TraceabilityPort`) with `local`/`test` profile mock adapters and non-local REST adapters (`OutboundPortsAndAdaptersTest`).
