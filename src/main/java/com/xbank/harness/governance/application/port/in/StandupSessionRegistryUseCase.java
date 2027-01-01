@@ -4,6 +4,7 @@ import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
 import com.xbank.harness.governance.domain.StandupEvaluationResult;
 import com.xbank.harness.governance.domain.StandupReply;
+import com.xbank.harness.governance.domain.StandupRosterAuditReport;
 import com.xbank.harness.governance.domain.StandupSessionDescriptor;
 
 import java.util.List;
@@ -19,6 +20,10 @@ public interface StandupSessionRegistryUseCase {
     StandupEvaluationResult submitStandupReply(String standupDate, StandupReply reply);
 
     StandupCarryoverDelta computeCarryoverDelta(String previousDate, String currentDate);
+
+    StandupRosterAuditReport auditActiveStandupRoster(String previousDate, List<String> expectedActorRoles);
+
+    StandupRosterAuditReport auditStandupRoster(String standupDate, String previousDate, List<String> expectedActorRoles);
 
     String renderActiveStandupDigest();
 
