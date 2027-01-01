@@ -1,5 +1,6 @@
 package com.xbank.harness.governance.application.port.in;
 
+import com.xbank.harness.governance.domain.StandupCadenceScorecard;
 import com.xbank.harness.governance.domain.StandupCarryoverDelta;
 import com.xbank.harness.governance.domain.StandupCommentRecord;
 import com.xbank.harness.governance.domain.StandupContinuityReport;
@@ -30,6 +31,12 @@ public interface StandupSessionRegistryUseCase {
             String fromDate,
             String toDate,
             int staleWipThresholdDays,
+            List<String> expectedActorRoles
+    );
+
+    StandupCadenceScorecard buildCadenceScorecard(
+            String fromDate,
+            String toDate,
             List<String> expectedActorRoles
     );
 
