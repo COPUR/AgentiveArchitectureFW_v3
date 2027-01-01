@@ -57,6 +57,9 @@ governance:
   standup:
     date: ${XBF_STANDUP_DATE:2026-12-10}
     card-key: ${XBF_STANDUP_CARD_KEY:XBF-30}
+    active-date: ${XBF_STANDUP_ACTIVE_DATE:2026-12-11}
+    active-card-key: ${XBF_STANDUP_ACTIVE_CARD_KEY:XBF-31}
+    sessions: ${XBF_STANDUP_SESSIONS:2026-12-10:XBF-30,2026-12-11:XBF-31}
     facilitator-role: ${XBF_STANDUP_FACILITATOR_ROLE:po-assistant}
     allow-done-transition: ${XBF_STANDUP_ALLOW_DONE_TRANSITION:false}
 
