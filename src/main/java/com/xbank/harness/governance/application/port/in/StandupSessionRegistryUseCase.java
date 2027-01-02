@@ -9,6 +9,7 @@ import com.xbank.harness.governance.domain.StandupReadOnlyEvidenceAudit;
 import com.xbank.harness.governance.domain.StandupReply;
 import com.xbank.harness.governance.domain.StandupRosterAuditReport;
 import com.xbank.harness.governance.domain.StandupSessionDescriptor;
+import com.xbank.harness.governance.domain.StandupYearEndHandover;
 
 import java.util.List;
 import java.util.Map;
@@ -46,6 +47,13 @@ public interface StandupSessionRegistryUseCase {
             String standupDate,
             Map<String, String> verifiedPrUrlToSha,
             String verificationTimezone
+    );
+
+    StandupYearEndHandover buildYearEndHandover(
+            String fromDate,
+            String closingDate,
+            int targetRolloverYear,
+            List<String> expectedActorRoles
     );
 
     void assertStandupCardCannotBeClosed(String cardKey);

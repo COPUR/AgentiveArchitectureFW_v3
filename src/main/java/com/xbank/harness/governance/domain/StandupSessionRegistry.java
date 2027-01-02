@@ -441,6 +441,86 @@ public class StandupSessionRegistry {
         );
     }
 
+    public StandupYearEndHandover buildYearEndHandover(
+            String fromDate,
+            String closingDate,
+            int targetRolloverYear,
+            List<String> expectedActorRoles,
+            int doraDeploymentCount,
+            long doraTotalTokens,
+            double doraTotalCostUsd
+    ) {
+        SessionEntry startEntry = requireSession(fromDate);
+        SessionEntry endEntry = requireSession(closingDate);
+        LocalDate start = LocalDate.parse(startEntry.descriptor().standupDate());
+        LocalDate end = LocalDate.parse(endEntry.descriptor().standupDate());
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("closingDate must not precede fromDate.");
+        }
+        if (targetRolloverYear <= end.getYear()) {
+            throw new IllegalArgumentException("targetRolloverYear must be strictly greater than closingDate year.");
+        }
+        if (expectedActorRoles == null || expectedActorRoles.isEmpty()) {
+            throw new IllegalArgumentException("expectedActorRoles must not be empty.");
+        }
+        Set<String> normalizedExpected = new TreeSet<>();
+        for (String role : expectedActorRoles) {
+            if (role == null || role.isBlank()) {
+                throw new IllegalArgumentException("expectedActorRoles must not contain blank entries.");
+            }
+            normalizedExpected.add(role.trim().toLowerCase(Locale.ROOT));
+        }
+
+        List<SessionEntry> windowSessions = sessionsByDate.values().stream()
+                .filter(entry -> {
+                    LocalDate d = LocalDate.parse(entry.descriptor().standupDate());
+                    return !d.isBefore(start) && !d.isAfter(end);
+                })
+                .sorted(Comparator.comparing(entry -> LocalDate.parse(entry.descriptor().standupDate())))
+                .toList();
+
+        List<String> sessionCardKeys = windowSessions.stream()
+                .map(entry -> entry.descriptor().standupCardKey())
+                .toList();
+
+        List<String> carriedOverWip = activeWipCards(endEntry).stream().sorted().toList();
+
+        Map<String, String> unresolvedBlockers = new TreeMap<>();
+        for (StandupCommentRecord record : endEntry.policy().recordedComments()) {
+            String blocker = extractActiveBlocker(record.formattedFourLineComment());
+            if (blocker != null) {
+                unresolvedBlockers.put(record.targetCardKey(), blocker);
+            }
+        }
+
+        Set<String> endReportedActors = endEntry.policy().recordedComments().stream()
+                .map(StandupCommentRecord::actorRole)
+                .collect(Collectors.toSet());
+
+        List<String> silentExpectedActors = normalizedExpected.stream()
+                .filter(actor -> !endReportedActors.contains(actor))
+                .toList();
+
+        return new StandupYearEndHandover(
+                startEntry.descriptor().standupDate(),
+                endEntry.descriptor().standupDate(),
+                endEntry.descriptor().standupCardKey(),
+                targetRolloverYear,
+                sessionCardKeys.size(),
+                sessionCardKeys,
+                carriedOverWip,
+                unresolvedBlockers,
+                silentExpectedActors,
+                "bulunamadı",
+                0,
+                false,
+                false,
+                doraDeploymentCount,
+                doraTotalTokens,
+                doraTotalCostUsd
+        );
+    }
+
     private static String[] extractPrUrlAndSha(String formattedComment) {
         for (String line : formattedComment.split("\\R")) {
             if (line.startsWith("2. Son standup'tan beri yaptığım: ")) {
