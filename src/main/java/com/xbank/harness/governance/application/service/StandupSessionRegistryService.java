@@ -11,8 +11,10 @@ import com.xbank.harness.governance.domain.StandupReply;
 import com.xbank.harness.governance.domain.StandupRosterAuditReport;
 import com.xbank.harness.governance.domain.StandupSessionDescriptor;
 import com.xbank.harness.governance.domain.StandupSessionRegistry;
+import com.xbank.harness.governance.domain.StandupYearEndHandover;
 import com.xbank.harness.observability.AnonymizedDoraTokenTelemetry;
 import com.xbank.harness.observability.AnonymizedDoraTokenTelemetry.TelemetryEntry;
+import com.xbank.harness.observability.AnonymizedDoraTokenTelemetry.TelemetrySummary;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +37,7 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
             @Value("${governance.standup.active-date:2026-12-15}") String activeDate,
             @Value("${governance.standup.active-card-key:XBF-32}") String activeCardKey,
             @Value("${governance.standup.facilitator-role:po-assistant}") String facilitatorRole,
-            @Value("${governance.standup.sessions:2026-12-03:XBF-7,2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33,2026-12-30:XBF-36}") String sessionsCsv,
+            @Value("${governance.standup.sessions:2026-12-03:XBF-7,2026-12-10:XBF-30,2026-12-11:XBF-31,2026-12-15:XBF-32,2026-12-25:XBF-33,2026-12-30:XBF-36,2026-12-31:XBF-38}") String sessionsCsv,
             AnonymizedDoraTokenTelemetry telemetry
     ) {
         this.registry = new StandupSessionRegistry(facilitatorRole);
@@ -225,6 +227,48 @@ public class StandupSessionRegistryService implements StandupSessionRegistryUseC
             ));
         }
         return audit;
+    }
+
+    @Override
+    public StandupYearEndHandover buildYearEndHandover(
+            String fromDate,
+            String closingDate,
+            int targetRolloverYear,
+            List<String> expectedActorRoles
+    ) {
+        TelemetrySummary summary = telemetry == null
+                ? new TelemetrySummary(0, 0.0, 0.0, 0.0, 0L, 0.0)
+                : telemetry.summarize();
+        StandupYearEndHandover handover = registry.buildYearEndHandover(
+                fromDate,
+                closingDate,
+                targetRolloverYear,
+                expectedActorRoles,
+                summary.deploymentCount(),
+                summary.totalTokens(),
+                summary.totalCostUsd()
+        );
+        if (telemetry != null) {
+            telemetry.record(new TelemetryEntry(
+                    handover.closingCardKey(),
+                    "po-assistant",
+                    false,
+                    0L,
+                    false,
+                    0L,
+                    0L,
+                    0L,
+                    0L,
+                    0.0,
+                    "Standup year-end rollover handover generated: window="
+                            + handover.fromDate() + ".." + handover.closingDate()
+                            + ", targetYear=" + handover.targetRolloverYear()
+                            + ", carriedWip=" + handover.carriedOverWipCards().size()
+                            + ", blockers=" + handover.unresolvedBlockersByCard().size()
+                            + ", silent=" + handover.silentExpectedActors().size()
+            ));
+        }
+        return handover;
     }
 
     @Override
